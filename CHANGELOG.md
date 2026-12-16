@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Added a [consumer roadmap](docs/task-7-roadmap.md) and reproducible examples for comparing character rigs.
+- Expanded tests for authoring, interaction, playback and semantic actions. The runtime and public API are unchanged from 0.3.0.
+
 ## 0.3.0
 
 - Separated bare rig construction from art. Removed illustrated defaults, production demos and positional attachment and fps overloads. See [breaking changes](docs/migration.md).

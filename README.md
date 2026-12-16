@@ -1,4 +1,4 @@
-# asdtoon 0.3.0
+# asdtoon 0.3.1
 
 A TypeScript SDK for frame-addressable 2D animation. Sample joints and numeric channels independently of rendering, or combine geometric primitives, procedural artwork and trusted SVG. ESM, no runtime dependencies.
 
@@ -6,7 +6,7 @@ A TypeScript SDK for frame-addressable 2D animation. Sample joints and numeric c
 
 ## Quick start
 
-Use Node 22+ in an ESM project. Install the SDK with `pnpm add asdtoon@0.3.0` and install tools with `pnpm add -D typescript tsx @types/node`. Save as `probe.mts` and run `pnpm exec tsx probe.mts`.
+Use Node 22+ in an ESM project. Install the SDK with `pnpm add asdtoon@0.3.1` and install tools with `pnpm add -D typescript tsx @types/node`. Save as `probe.mts` and run `pnpm exec tsx probe.mts`.
 
 ```ts
 import { createCharacter, createScene, humanoidRig, rect, shirt } from "asdtoon"

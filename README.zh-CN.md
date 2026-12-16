@@ -1,4 +1,4 @@
-# asdtoon 0.3.0
+# asdtoon 0.3.1
 
 用 TypeScript 编写二维动画，按时间或帧读取姿态、骨骼和挂点。几何图元、手写 SVG 和程序化绘制可以混用。核心求值无需浏览器，运行时没有第三方依赖。
 
@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-在 Node 22+ 的 ESM 项目里执行 `pnpm add asdtoon@0.3.0` 和 `pnpm add -D typescript tsx @types/node`。将下面的代码保存为 probe.mts，运行 `pnpm exec tsx probe.mts`。
+在 Node 22+ 的 ESM 项目里执行 `pnpm add asdtoon@0.3.1` 和 `pnpm add -D typescript tsx @types/node`。将下面的代码保存为 probe.mts，运行 `pnpm exec tsx probe.mts`。
 
 ```ts
 import { createCharacter, createScene, humanoidRig, rect, shirt } from "asdtoon"
