@@ -30,6 +30,9 @@ await writeFrame(scene, "probe.svg", 1)
 
 ## Guides
 
+New to custom rigs? [Animate a grouped orb without a template](docs/first-orb.md).
+
+
 - [Rigs and views](docs/characters.md) · [Geometry, clothing and occlusion](docs/clothing.md)
 - [Animation and overrides](docs/actions.md) · [Attachments](docs/attachments.md)
 - [Facial controls](docs/faces.md) · [Optional contours](docs/contours.md)
