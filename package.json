@@ -1,6 +1,8 @@
 {
   "name": "asdtoon",
   "version": "0.1.0",
+  "license": "MIT",
+  "repository": "github:dante-teo/asdtoon",
   "type": "module",
   "description": "Frame-addressable vector character animation for TypeScript",
   "exports": {

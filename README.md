@@ -42,3 +42,7 @@ Run `pnpm build` after SDK edits. Examples resolve the compiled public package.
 ## Boundaries
 
 Use trusted SVG and pure functions. The renderer does no sanitization. Keep scene and character fps equal when scheduling in frames. The solver handles two links per goal, accounts for joint limits when choosing a rotation and clamps the final pose. It does no collision detection. Multiple goals are ordered. Hard limits can prevent contact. The bundled gestures expect the human rig's names. Custom rigs can use any names with the timeline and solver. See the [API](docs/API.md) for details.
+
+## License
+
+[MIT](LICENSE) © 2026 Dante Teo

@@ -25,3 +25,7 @@ await writeFrame(scene, "hello.svg", frames(55))
 - `pnpm preview` 生成 output/preview.html，打开后用空格播放或暂停，左右键逐帧查看。
 - `pnpm demo` 生成 18 秒短片和关键帧拼图，需要带 libx264 的 FFmpeg。只看拼图可用 `pnpm demo --sheet`。
 - `pnpm bench` 测量三人场景的求值和 SVG 生成速度，不含编码。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Dante Teo
