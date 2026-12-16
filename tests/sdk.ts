@@ -271,3 +271,20 @@ test("SVG scopes Unicode IDs and references without changing custom attributes",
     )
   }
 })
+
+test("actor parts share one ID scope; selector and timing text remain literal", () => {
+  const actor = createCharacter({
+    bones: {},
+    parts: {
+      panel: { art: '<rect id="panel"/>' },
+      detail: {
+        art: '<style>#panel{fill:red}</style><use href="#panel"/><animate begin="panel.click"/>',
+      },
+    },
+  })
+  const svg = createScene({ width: 8, height: 8 }).add(actor).renderSVG(0)
+  assert.match(svg, /id="asd0_panel"/)
+  assert.match(svg, /href="#asd0_panel"/)
+  assert.match(svg, /#panel\{fill:red\}/)
+  assert.match(svg, /begin="panel.click"/)
+})

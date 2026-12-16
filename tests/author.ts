@@ -327,3 +327,84 @@ test("full replacement preserves exact authored values against moving constraint
   a.at(1).override({ gazeX: -1 }, { duration: 0.15, hold: 0.5, release: 0.2 })
   assert.equal(a.evaluate(1.4).pose.gazeX, -1)
 })
+
+test("round artwork maps blink, directed gaze and a replacement idle", () => {
+  const design: Design = {
+    bones: { body: { x: 0, y: 0 } },
+    parts: {
+      eye: {
+        bone: "body",
+        art: (s) => `<ellipse ry="${1 - (s.pose.blink ?? 0)}"/>`,
+      },
+    },
+  }
+  const stock = createCharacter(design)
+  stock.at(0).idle().blink()
+  assert.deepEqual(stock.evaluate(1).world.body, stock.evaluate(0).world.body)
+  assert.match(
+    createScene({ width: 8, height: 8 }).add(stock).renderSVG(0.08),
+    /ry="0"/,
+  )
+  stock.at(0).lookAt({ x: 100, y: 0 })
+  assert.throws(() => stock.evaluate(1), /Unknown gaze bone head/)
+  const custom = createCharacter(
+    { ...design, gaze: { bone: "body" } },
+    {
+      performance: {
+        actions: {
+          idle(cue) {
+            cue.actor.track.procedural(
+              cue.time,
+              (u) => ({ "body.scale": 1 + u }),
+              { duration: 2 },
+            )
+          },
+        },
+      },
+    },
+  )
+  custom.at(0).perform("idle").lookAt({ x: 100, y: 0 })
+  assert.ok(custom.evaluate(1).world.body[0] > 1)
+  assert.ok(custom.evaluate(1).pose.gazeX > 0)
+})
+
+test("child bone and world-mounted detail use different bases", () => {
+  const actor = createCharacter({
+    bones: {
+      body: { x: 10, y: 20, angle: 90 },
+      detail: { parent: "body", x: 5, y: 0 },
+    },
+  })
+  const sample = (t: number) => actor.evaluate(t)
+  const s = sample(0)
+  const prop = mount(
+    { anchor: "body", orientation: "world" },
+    s,
+    sample,
+    "body",
+  )
+  assert.deepEqual(apply(prop, { x: 5, y: 0 }), { x: 15, y: 20 })
+  near(s.points.detail.x, 10)
+  near(s.points.detail.y, 25)
+})
+
+test("authored endpoints can match across a large displayed loop seam", () => {
+  const a = createCharacter({ bones: { hub: {} } })
+  a.at(0).pose({ x: 60 }, { duration: 1, ease: t => t })
+  a.at(1).pose({ x: 0 }, { duration: 0 })
+  const x = (frame: number) => a.evaluate(frames(frame)).points.hub.x
+  near(x(60), x(0))
+  near(x(59) - x(0), 59)
+})
+
+test("finite bone matrices do not certify socket points or bound artwork", () => {
+  const a = createCharacter({
+    bones: { hub: { scale: 1e200 } },
+    sockets: { tip: { bone: "hub", point: { x: 1e200, y: 0 } } },
+    parts: { marker: { bone: "tip", art: '<circle r="1"/>' } },
+  })
+  const { state, matrices } = a.inspect(0)
+  assert.ok(state.world.hub.every(Number.isFinite))
+  assert.equal(state.points.tip.x, Infinity)
+  assert.ok(!matrices.marker.every(Number.isFinite))
+})
