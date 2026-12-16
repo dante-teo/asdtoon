@@ -1,4 +1,4 @@
-# Public API · 0.1.0
+# Public API · 0.1.1
 
 All names come from `asdtoon` except the two filesystem helpers. See the generated [declarations](../dist/index.d.ts) for exact signatures.
 

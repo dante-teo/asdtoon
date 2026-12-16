@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 · 2026-12-16
+
+- Prepared the public npm package with canonical Git repository metadata and npm installation instructions in English and Simplified Chinese.
+- The runtime and public API are unchanged from 0.1.0.
+
 ## 0.1.0 · 2026-12-16
 
 - Initial release with a TypeScript character builder, open rig format, hierarchical transforms, joint limits and two-link IK.

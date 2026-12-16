@@ -1,4 +1,4 @@
-# asdtoon 0.1.0
+# asdtoon 0.1.1
 
 Direct reusable vector actors from TypeScript. Sample any frame, inspect joints or emit a complete SVG. The ESM runtime has no dependencies. The browser player and MP4 encoder are optional development tools.
 
@@ -6,7 +6,7 @@ Direct reusable vector actors from TypeScript. Sample any frame, inspect joints 
 
 ## First frame
 
-Use Node 22+ and pnpm. In this checkout run `pnpm install` and `pnpm build`. To install elsewhere run `pnpm pack` here, then `pnpm add /absolute/path/to/asdtoon-0.1.0.tgz` in your ESM project. Add `pnpm add -D typescript tsx @types/node` if needed. Save as `hello.mts` and run `pnpm exec tsx hello.mts`.
+Use Node 22+ and pnpm. Install in an ESM project with `pnpm add asdtoon`. Add `pnpm add -D typescript tsx @types/node` if needed. Save as `hello.mts` and run `pnpm exec tsx hello.mts`.
 
 ```ts
 import { createCharacter, createScene, frames, human } from "asdtoon"
@@ -25,7 +25,7 @@ The default origin is the hip. Angles are clockwise degrees in a y-down drawing.
 
 ## Run the studio examples
 
-Run `pnpm build` after SDK edits. Examples resolve the compiled public package.
+In a fresh checkout run `pnpm install` and `pnpm build`. To test a local build in another project, run `pnpm pack` here and `pnpm add /absolute/path/to/asdtoon-0.1.1.tgz` there. Run `pnpm build` after SDK edits. Examples resolve the compiled public package.
 
 | Command             | Result                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
