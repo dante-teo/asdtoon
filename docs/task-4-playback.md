@@ -17,7 +17,7 @@
 
 ## Local evidence and proposed transport checks
 
-Runnable regression: `pnpm build && pnpm exec tsx --test tests/playback.ts`. At 4 fps the probe projects a pivoted child under a rotated parent and checks each wrapper matrix against `renderSVG`. Two manual frame clocks advance and seek over one frozen array of offset/value records. Their independent attribute maps model copies of an illustration with host-namespaced gradient fills. A transient glow binds to opacity only during its clip; forward and backward seeks remove the attribute outside it. This checks sampled values and instance isolation, not native interpolation or browser fragment resolution.
+Runnable regression: `pnpm build && pnpm exec tsx --test tests/playback.ts`. At 4 fps the probe projects a pivoted child under a rotated parent and checks each wrapper matrix against `renderSVG`. Two manual frame clocks advance and seek over one frozen array of offset/value records. Their independent attribute maps model copies of an illustration with host-namespaced gradient fills. A transient glow binds to opacity only during its clip; forward and backward seeks restore the authored opacity (or remove the attribute if originally absent) outside it. This checks sampled values and instance isolation, not native interpolation or browser fragment resolution.
 
 Future acceptance vectors (specifications, not measurements): inject a manual millisecond clock, counting attribute sink, preference emitter and cancelable playback spy. For the same one-second ramp:
 
@@ -28,3 +28,5 @@ Future acceptance vectors (specifications, not measurements): inject a manual mi
 - Dispose twice while running and paused: no live requests, animations or preference/input listeners; stale queued callbacks do not write, restoration runs once, other instance remains usable.
 
 Actual DOM rendering, browser-native playback fidelity, preference delivery, compositor cost and visual smoothness **cannot be verified here**. The substitutes establish data and transport expectations only; benchmark on representative SVGs and inspect native/evaluated/video frames side by side before promoting the optional backend.
+
+For the runnable evaluated route and packed no-DOM compatibility check, see the [M5 lantern recipe](m5/README.md).

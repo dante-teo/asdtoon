@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <defs><linearGradient id="ember"><stop stop-color="#fff4ae"/><stop offset="1" stop-color="#e86124"/></linearGradient></defs>
+  <path id="ridge" fill="#324156" d="M0 70l22-14 25 7 33-20v37H0z"/>
+  <g id="carrier"><g id="housing" transform="translate(23 12) rotate(-8)" fill="url(#ember)" stroke="#612f31">
+    <path id="pane" d="M2 5h20l-3 25H5z"/>
+    <g id="spark"><path transform="translate(12 19)" fill="#fff" d="M0-5l2 5-2 4-2-4z"/></g>
+  </g></g>
+</svg>
