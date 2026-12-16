@@ -1,0 +1,11 @@
+# Evaluation pipeline
+
+1. **Schedule** — src/time.ts stores sparse numeric clips. Inserting marks the timeline dirty. The next sample stably sorts by layer and start and computes the starting value for each replacement from prior clips at that instant. This cache contains no playback cursor. Preparation is quadratic in clip count in the worst case. Each subsequent read scans the clips.
+2. **Pose** — src/index.ts combines the sampled channels with the design defaults. High-level gestures schedule ordinary numeric animation. Character targets use the other actor's pre-IK face to avoid gaze recursion.
+3. **Geometry** — src/rig.ts recursively builds parent matrices with cycle checks. Two-link IK transforms the target into the upper joint's parent space. The cosine rule gives a signed elbow or knee angle. The angular offset between the first link and the target gives shoulder or hip rotation. Clamp the cosine to saturate unreachable goals. Zero-length chains preserve FK. For each joint, try the shortest rotation first. If it crosses a limit, compare the equivalent angle one turn away and choose the one closer to the allowed range. Apply the goal weight after this choice, then clamp joint angles and recompute world transforms after each goal. This is an ordered analytical pass, without a global constraint optimizer.
+4. **State** — Scene.evaluate returns poses, matrices and named points in scene units. For another backend, retain the designs alongside this snapshot and map each part to native drawing instructions. The supplied artwork is SVG-specific.
+5. **Output** — Scene.renderSVG sorts parts, wraps fragments in matrix groups and scopes local identifiers. src/node.ts handles filesystem output. Only examples import Resvg, esbuild or spawn FFmpeg. src/human.ts is the optional illustrated rig builder.
+
+## Benchmark protocol
+
+Run `pnpm build && pnpm bench`. On the same three-character 18-second scene, the harness samples frames 0–1079 at 60 Hz, warms up once per mode and reports median time across five passes. SVG mode includes evaluation. Checksums make the work observable. Throughput excludes rasterization, disk, browser painting and MP4 encoding. Machine load and JavaScript engine affect results.
