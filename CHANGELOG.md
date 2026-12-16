@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 · local build
+## 0.3.0
 
 - Separated bare rig construction from art. Removed illustrated defaults, production demos and positional attachment and fps overloads. See [breaking changes](docs/migration.md).
 - Added independently ordered articulated branches, coverage regions, cuffs, contour controls and typed drawing helpers.

@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-在 Node 22+ 的 ESM 项目里执行 `pnpm add /绝对路径/asdtoon-0.3.0.tgz` 和 `pnpm add -D typescript tsx @types/node`。将下面的代码保存为 probe.mts，运行 `pnpm exec tsx probe.mts`。
+在 Node 22+ 的 ESM 项目里执行 `pnpm add asdtoon@0.3.0` 和 `pnpm add -D typescript tsx @types/node`。将下面的代码保存为 probe.mts，运行 `pnpm exec tsx probe.mts`。
 
 ```ts
 import { createCharacter, createScene, humanoidRig, rect, shirt } from "asdtoon"
