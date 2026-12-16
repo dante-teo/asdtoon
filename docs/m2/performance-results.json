@@ -1,0 +1,124 @@
+{
+  "renders": [
+    {
+      "pid": 92183,
+      "environment": {
+        "runtime": "v26.14.0",
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64",
+        "cpu": "Apple M1 Max",
+        "loading": "asdtoon package exports (dist), native Node TS examples"
+      },
+      "workload": {
+        "fixture": "docs/m2/fixtures.mjs:createBaseline + checkBaseline",
+        "scenes": 6,
+        "fps": 60,
+        "firstFrame": 0,
+        "lastFrame": 60,
+        "rendersPerPass": 366,
+        "warmupPasses": 1,
+        "timedPasses": 5
+      },
+      "passMs": [
+        10.186125000000004,
+        9.541291999999999,
+        9.076375000000013,
+        9.443832999999984,
+        9.143125000000026
+      ],
+      "medianMs": 9.443832999999984,
+      "peakKiB": 110032
+    },
+    {
+      "pid": 92184,
+      "environment": {
+        "runtime": "v26.14.0",
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64",
+        "cpu": "Apple M1 Max",
+        "loading": "asdtoon package exports (dist), native Node TS examples"
+      },
+      "workload": {
+        "fixture": "docs/m2/fixtures.mjs:createBaseline + checkBaseline",
+        "scenes": 6,
+        "fps": 60,
+        "firstFrame": 0,
+        "lastFrame": 60,
+        "rendersPerPass": 366,
+        "warmupPasses": 1,
+        "timedPasses": 5
+      },
+      "passMs": [
+        9.762166000000008,
+        9.522834000000003,
+        9.463750000000005,
+        9.059500000000014,
+        8.663208000000026
+      ],
+      "medianMs": 9.463750000000005,
+      "peakKiB": 110480
+    },
+    {
+      "pid": 92185,
+      "environment": {
+        "runtime": "v26.14.0",
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64",
+        "cpu": "Apple M1 Max",
+        "loading": "asdtoon package exports (dist), native Node TS examples"
+      },
+      "workload": {
+        "fixture": "docs/m2/fixtures.mjs:createBaseline + checkBaseline",
+        "scenes": 6,
+        "fps": 60,
+        "firstFrame": 0,
+        "lastFrame": 60,
+        "rendersPerPass": 366,
+        "warmupPasses": 1,
+        "timedPasses": 5
+      },
+      "passMs": [
+        9.866790999999992,
+        9.571584000000001,
+        9.668667,
+        9.329999999999984,
+        9.105957999999987
+      ],
+      "medianMs": 9.571584000000001,
+      "peakKiB": 110032
+    }
+  ],
+  "heap": {
+    "environment": {
+      "runtime": "v26.14.0",
+      "platform": "darwin",
+      "release": "27.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1 Max",
+      "loading": "asdtoon package exports (dist), native Node TS examples"
+    },
+    "fixture": "examples/geometry.ts:geometryActor",
+    "gcAvailable": true,
+    "baselineBytes": 8217880,
+    "samples": [
+      {
+        "count": 1,
+        "liveBytes": 8243496,
+        "releasedBytes": 8233496
+      },
+      {
+        "count": 10,
+        "liveBytes": 8305664,
+        "releasedBytes": 8223896
+      },
+      {
+        "count": 100,
+        "liveBytes": 9029408,
+        "releasedBytes": 8224760
+      }
+    ]
+  }
+}
