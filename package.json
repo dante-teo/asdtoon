@@ -1,6 +1,6 @@
 {
   "name": "asdtoon",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,9 +13,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./debug": {
+      "types": "./dist/debug.d.ts",
+      "default": "./dist/debug.js"
+    },
     "./node": {
       "types": "./dist/node.d.ts",
       "default": "./dist/node.js"
+    },
+    "./contours": {
+      "types": "./dist/contours.d.ts",
+      "default": "./dist/contours.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -28,10 +36,9 @@
   "scripts": {
     "build": "tsc && tsc -p tsconfig.check.json",
     "test": "pnpm build && tsx --test tests/*.ts",
-    "demo": "tsx examples/render.ts",
     "preview": "tsx examples/preview.ts",
-    "examples": "tsx examples/studies.ts",
     "bench": "tsx examples/bench.ts",
+    "regression": "tsx examples/regression.ts",
     "prepack": "pnpm build"
   },
   "devDependencies": {

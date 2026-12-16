@@ -1,6 +1,7 @@
-import { short, duration } from "./short.js"
+import { fixture } from "./geometry.js"
+const duration = 2
 import { frames } from "asdtoon"
-const scene = short()
+const scene = fixture()
 const get = (id: string) => document.getElementById(id)!
 const slider = get("seek") as HTMLInputElement
 const loop = get("loop") as HTMLInputElement

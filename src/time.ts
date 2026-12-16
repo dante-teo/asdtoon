@@ -82,9 +82,22 @@ type Clip = {
   from: Pose
   keys?: string[]
 }
+function applyClip(p: Pose, mode: Clip["mode"], values: Pose) {
+  for (const k in values) p[k] = (mode === "add" ? (p[k] ?? 0) : 0) + values[k]
+}
+
+// Inspection needs every contributor, even those masked by a held replacement.
+export function traceTimeline(track: Timeline, t: number) {
+  const clips = track.active(t)
+  const pose = { ...track.initial }
+  for (const c of clips) applyClip(pose, c.mode, c.values)
+  return { pose, clips }
+}
+
 export class Timeline {
   private clips: Clip[] = []
   private dirty = false
+  private index?: Map<string, Clip[]>
   constructor(
     public readonly fps = 60,
     public readonly initial: Pose = {},
@@ -113,6 +126,9 @@ export class Timeline {
     return this
   }
   to(t: Time, pose: Pose, o: Options = {}) {
+    for (const k in pose)
+      if (!Number.isFinite(pose[k])) throw Error("Invalid channel " + k)
+    pose = { ...pose }
     return this.insert(
       t,
       (u, _, base) =>
@@ -133,6 +149,8 @@ export class Timeline {
   }
   private insert(t: Time, sample: Clip["sample"], o: Options, keys?: string[]) {
     const start = seconds(t, this.fps)
+    if (!Number.isFinite(o.layer ?? 0) || !Number.isFinite(o.intensity ?? 1))
+      throw Error("Invalid layer or intensity")
     this.clips.push({
       start,
       end: snapFrame(start + seconds(o.duration ?? 0.3, this.fps), this.fps),
@@ -146,22 +164,85 @@ export class Timeline {
     this.dirty = true
     return this
   }
+  private value(c: Clip, t: number) {
+    const values = c.sample(
+      t >= c.end ? 1 : (t - c.start) / (c.end - c.start),
+      Math.min(t, c.end),
+      c.from,
+    )
+    for (const key in values)
+      if (!Number.isFinite(values[key]))
+        throw Error("Invalid sampled channel " + key)
+    return values
+  }
+  // Indexed channels can share a wide clip. Keep samples local to this time.
+  private indexedValues(t: number) {
+    const samples = new Map<Clip, Pose>()
+    return (clip: Clip) => {
+      let values = samples.get(clip)
+      if (!values) {
+        values = this.value(clip, t)
+        samples.set(clip, values)
+      }
+      return values
+    }
+  }
   private read(t: number, end: number) {
     const p = { ...this.initial }
     for (let i = 0; i < end; i++) {
       const c = this.clips[i]
       if (t < c.start || (!c.hold && t > c.end)) continue
-      const u = t >= c.end ? 1 : (t - c.start) / (c.end - c.start)
-      const values = c.sample(u, Math.min(t, c.end), c.from)
-      for (const k in values)
-        p[k] = (c.mode === "add" ? (p[k] ?? 0) : 0) + values[k]
+      applyClip(p, c.mode, this.value(c, t))
     }
     return p
   }
-  at(time: Time) {
+  active(time: Time) {
+    this.prepare()
+    const t = seconds(time, this.fps)
+    return this.clips.flatMap((c) =>
+      t < c.start || (!c.hold && t > c.end)
+        ? []
+        : [
+            {
+              start: c.start,
+              end: c.end,
+              mode: c.mode,
+              layer: c.layer,
+              values: this.value(c, t),
+            },
+          ],
+    )
+  }
+  private prepare() {
     if (this.dirty) {
       this.clips.sort((a, b) => a.layer - b.layer || a.start - b.start)
+      // A held replacement permanently masks the previous value on its key.
+      // Only this case admits a per-channel binary search.
+      this.index =
+        this.clips.length >= 16 &&
+        this.clips.every(
+          (c) =>
+            c.hold &&
+            c.keys &&
+            c.mode === "replace" &&
+            c.layer === this.clips[0].layer,
+        )
+          ? new Map()
+          : undefined
       this.clips.forEach((c, i) => {
+        if (this.index) {
+          const values = this.indexedValues(c.start)
+          for (const k of c.keys!) {
+            const list = this.index.get(k) ?? [],
+              last = list.at(-1)
+            c.from[k] = last
+              ? values(last)[k]
+              : (this.initial[k] ?? 0)
+            list.push(c)
+            this.index.set(k, list)
+          }
+          return
+        }
         if (c.keys && c.mode === "replace") {
           const pre = this.read(c.start, i)
           for (const k of c.keys) c.from[k] = pre[k] ?? 0
@@ -169,6 +250,23 @@ export class Timeline {
       })
       this.dirty = false
     }
-    return this.read(seconds(time, this.fps), this.clips.length)
+  }
+  at(time: Time) {
+    this.prepare()
+    const t = seconds(time, this.fps)
+    if (!this.index) return this.read(t, this.clips.length)
+    const p = { ...this.initial }
+    const values = this.indexedValues(t)
+    for (const [k, list] of this.index) {
+      let lo = 0,
+        hi = list.length
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1
+        if (list[mid].start <= t) lo = mid + 1
+        else hi = mid
+      }
+      if (lo) p[k] = values(list[lo - 1])[k]
+    }
+    return p
   }
 }

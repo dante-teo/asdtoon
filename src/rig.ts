@@ -105,8 +105,8 @@ export function evaluate(
     pose.x,
     pose.y,
     pose.angle,
-    (pose.scale ?? 1) * (pose.mirror ? -1 : 1),
-    pose.scale ?? 1,
+    (pose.scale ?? 1) * (pose.scaleX ?? 1) * (pose.mirror ? -1 : 1),
+    (pose.scale ?? 1) * (pose.scaleY ?? 1),
   )
   const world: State["world"] = Object.create(null),
     points: State["points"] = Object.create(null)
@@ -133,6 +133,7 @@ export function evaluate(
         b.pivot,
       ),
     ))
+    if (!m.every(Number.isFinite)) throw Error("Invalid transform for " + n)
     points[n] = apply(m, b.pivot)
     visiting.delete(n)
     return m
@@ -180,4 +181,47 @@ export function evaluate(
     update()
   }
   return { pose, world, points, time }
+}
+
+export function validateRig(rig: Rig) {
+  const done = new Set<string>(),
+    pending = new Set<string>()
+  function visit(n: string) {
+    if (done.has(n)) return
+    if (!n || !Object.hasOwn(rig.bones, n)) throw Error("Unknown bone " + n)
+    if (pending.has(n)) throw Error("Cyclic bone " + n)
+    pending.add(n)
+    const b = rig.bones[n]
+    if (b.parent !== undefined) visit(b.parent)
+    if (
+      ![
+        b.x ?? 0,
+        b.y ?? 0,
+        b.angle ?? 0,
+        b.scale ?? 1,
+        b.pivot?.x ?? 0,
+        b.pivot?.y ?? 0,
+        ...(b.limits ?? []),
+      ].every(Number.isFinite) ||
+      (b.limits && b.limits[0] > b.limits[1])
+    )
+      throw Error("Invalid transform or limits for " + n)
+    pending.delete(n)
+    done.add(n)
+  }
+  for (const n of Object.keys(rig.bones)) visit(n)
+  for (const [name, s] of Object.entries(rig.sockets ?? {})) {
+    if (done.has(name)) throw Error("Socket conflicts with bone " + name)
+    visit(s.bone)
+    if (s.point && ![s.point.x, s.point.y].every(Number.isFinite))
+      throw Error("Invalid socket " + name)
+  }
+  for (const [name, c] of Object.entries(rig.chains ?? {})) {
+    if (
+      !done.has(c.upper) ||
+      rig.bones[c.lower]?.parent !== c.upper ||
+      rig.bones[c.end]?.parent !== c.lower
+    )
+      throw Error("Invalid two-link chain " + name)
+  }
 }

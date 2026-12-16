@@ -11,7 +11,7 @@ import {
   transform,
   evaluate,
   createCharacter,
-  human,
+  humanoidRig,
   createScene,
   Timeline,
   frames,
@@ -27,7 +27,7 @@ import {
   type Point,
 } from "asdtoon"
 import { writeSequence } from "asdtoon/node"
-import { short } from "../examples/short.js"
+
 function near(a: Point, b: Point) {
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-7, JSON.stringify([a, b]))
 }
@@ -90,7 +90,7 @@ test("two IK branches, transformed and mirrored, limits and singular poses", () 
   )
 })
 test("world pins track the wrist and ankle during torso motion", () => {
-  const a = createCharacter(human({ arm: 65, leg: 87 }))
+  const a = createCharacter(humanoidRig({ arm: 65, leg: 87 }))
   a.at(0)
     .reach("armR", { x: 100, y: -110 }, { duration: 0 })
     .reach("legL", { x: -30, y: 140 }, { duration: 0 })
@@ -142,15 +142,14 @@ test("sequence cursor, parallel duration and repeat", () => {
   assert.equal(t.at(4).y, 7)
 })
 test("multiple instances, sockets, XML, ID scopes, output dimensions, fps", () => {
-  const d = human()
+  const d = humanoidRig()
   const a = createCharacter(d),
     b = createCharacter(d)
-  a.attach(
-    "test",
-    "gripR",
-    '<defs><path id="m" d="M0 0h3"/></defs><use href="#m"/>',
-  )
-  b.attach("test", "gripR", a.parts.test.art)
+  a.attach("test", {
+    anchor: "gripR",
+    art: '<defs><path id="m" d="M0 0h3"/></defs><use href="#m"/>',
+  })
+  b.attach("test", { anchor: "gripR", art: a.parts.test.art })
   a.at(0).raise().expression("happy")
   for (const fps of [24, 30, 60]) {
     const s = createScene({ width: 400, height: 500, fps }).add(a, b)
@@ -166,8 +165,13 @@ test("multiple instances, sockets, XML, ID scopes, output dimensions, fps", () =
     assert.equal(s.renderSVG(frames(fps)), s.renderSVG(1))
   }
 })
-test("random access and complete demo motion continuity", () => {
-  const s = short()
+test("random access and repeated hinge motion continuity", () => {
+  const a = createCharacter(rig)
+  a.track.procedural(0, (u) => ({ "first.angle": 90 * Math.sin(u * 20) }), {
+    duration: 18,
+  })
+  a.parts.tip = { bone: "tip", art: '<circle r="5"/>' }
+  const s = createScene({ width: 160, height: 160 }).add(a)
   const times = [0, 2.91, 4.1, 8.8, 11.21, 13.05, 17.99]
   const refs = times.map((t) => s.renderSVG(t))
   for (const i of [5, 1, 4, 0, 2, 6, 3, 4])
@@ -179,7 +183,7 @@ test("random access and complete demo motion continuity", () => {
       for (const key of Object.keys(a.points)) {
         const p = a.points[key],
           q = last.actors[j].points[key]
-        const limit = j === 2 && i >= 120 && i < 156 ? 60 : 38
+        const limit = 3
         assert.ok(
           Math.hypot(p.x - q.x, p.y - q.y) < limit,
           "frame " + i + " " + key,
@@ -192,7 +196,9 @@ test("random access and complete demo motion continuity", () => {
 test("Node sequence", async () => {
   const dir = await mkdtemp(join(tmpdir(), "asd-"))
   try {
-    const scene = short(30)
+    const scene = createScene({ width: 100, height: 100, fps: 30 }).add(
+      createCharacter(rig),
+    )
     await writeSequence(scene, dir, 8, 2)
     assert.deepEqual((await readdir(dir)).sort(), ["000008.svg", "000009.svg"])
     assert.equal(
@@ -205,7 +211,7 @@ test("Node sequence", async () => {
 })
 
 test("relative starts, repeated waits and inclusive ends land on exact frames", () => {
-  const actor = createCharacter(human())
+  const actor = createCharacter(humanoidRig())
   actor.at(frames(6)).after(frames(12)).pose({ x: 50 }, { duration: 0 })
   assert.equal(actor.evaluate(frames(18)).pose.x, 50)
   assert.equal(actor.evaluate(frames(17)).pose.x, undefined)

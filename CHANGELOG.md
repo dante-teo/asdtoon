@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 · local build
+
+- Separated bare rig construction from art. Removed illustrated defaults, production demos and positional attachment and fps overloads. See [breaking changes](docs/migration.md).
+- Added independently ordered articulated branches, coverage regions, cuffs, contour controls and typed drawing helpers.
+- Unified constraint and override timing, added priority-aware release and indexed persistent numeric tracks. Shared resolved attachment matrices with inspection.
+- Added independent feature opt-outs and optional compatible shape interpolation under asdtoon/contours. See [verification](docs/verification.md).
+
+### Fixes in 0.3.0
+
+- [Pointing](docs/actions.md#temporary-pointing) now applies intensity and temporary timing to the arm and finger together.
+- [Swinging attachments](docs/attachments.md#view-specific-sockets) can start on a socket introduced by a view change.
+- Indexed timelines reuse a clip’s sampled values across channels during preparation and playback.
+
+## 0.2.0 · local build
+
+- Added tapered segments, shared silhouettes, clipping, weighted path deformation, wearable slots and a human rig shirt adapter.
+- Added independent facial channels, configurable gaze axes, final overrides, gaze release, view cues, performance defaults and attachment inheritance with optional sway.
+- Added inspection, property tracing and optional SVG tools under `asdtoon/debug`. See [migration](docs/migration.md).
+
 ## 0.1.1 · 2026-12-16
 
 - Prepared the public npm package with canonical Git repository metadata and npm installation instructions in English and Simplified Chinese.
