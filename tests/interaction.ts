@@ -1,95 +1,119 @@
-import assert from "node:assert/strict"
-import test from "node:test"
-import { createCharacter, createScene } from "asdtoon"
+import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { spatialScene, board } from "../examples/spatial-score.js";
+import { sheet, times } from "../examples/spatial-sheet.js";
 
-function score(t: number) {
-  const u = Math.min(1, Math.max(0, 2 * (t - 1)))
-  const turn = u * u * (3 - 2 * u)
-  const a = 20 * Math.min(1, t),
-    b = 15 * Math.min(1, Math.max(0, t - 1.5))
-  const x = a + 10 * turn,
-    y = 10 * turn + b,
-    angle = 90 * turn
-  const rad = (angle * Math.PI) / 180
-  return {
-    a,
-    b,
-    x,
-    y,
-    angle,
-    grip: { x: x + 4 * Math.cos(rad), y: y + 4 * Math.sin(rad) },
-  }
+function record(f: ReturnType<typeof spatialScene>, t: number) {
+  const svg = f.scene.renderSVG(t),
+    h = f.hand.inspect(t);
+  const placement =
+    /stroke="red" transform="translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\)" d="M0 0h6"/.exec(
+      svg,
+    );
+  assert.ok(placement);
+  const [x, y, angle] = placement.slice(1).map(Number),
+    r = (angle * Math.PI) / 180;
+  for (const actor of [h, f.observer.inspect(t)])
+    assert.deepEqual(actor.looks[0].target, { x, y });
+  const grip = h.state.points.grip;
+  if (t <= 2.5)
+    assert.ok(
+      Math.hypot(grip.x - x - 4 * Math.cos(r), grip.y - y - 4 * Math.sin(r)) <
+        0.01,
+    );
+  return { svg, grip, swing: h.matrices.ribbon, x, y, angle };
 }
 
-function fixture() {
-  const hand = createCharacter({
-    bones: {
-      head: { y: -10 },
-      arm: { x: -15 },
-      fore: { parent: "arm", x: 32 },
-      end: { parent: "fore", x: 32 },
-    },
-    chains: { link: { upper: "arm", lower: "fore", end: "end" } },
-    sockets: { grip: { bone: "end" } },
-  })
-  hand
-    .at(0)
-    .reach("link", (t) => score(t).grip, { duration: 0 })
-    .lookAt((t) => score(t), { duration: 0 })
-  hand.attach("ribbon", {
-    anchor: "grip",
-    orientation: "gravity",
-    swing: {},
-    art: '<path d="M0 0v8"/>',
-  })
-  const scene = createScene({ width: 100, height: 100 }).add(
-    hand,
-    ({ time }) => {
-      const { a, b, x, y, angle } = score(time)
-      return `<path stroke="black" d="M0 0h${a} M30 10v${b}"/><path stroke="red" transform="translate(${x} ${y}) rotate(${angle})" d="M0 0h6"/>`
-    },
-  )
-  return (t: number) => {
-    const { state, matrices } = hand.inspect(t),
-      { grip } = score(t)
+test("two independent prefixes, contact boundaries and seekable constraints", () => {
+  const f = spatialScene(),
+    reused = spatialScene(),
+    expected = times.map((t) => record(f, t));
+  const phases = [
+    "A",
+    "A",
+    "A",
+    "lifted",
+    "lifted",
+    "lifted",
+    "lifted",
+    "B",
+    "B",
+    "B",
+    "B",
+    "complete",
+    "complete",
+  ];
+  const page = sheet();
+  times.forEach((t, i) => {
+    assert.equal(f.score(t).contact, phases[i]);
+    assert.ok(page.includes(`${t.toFixed(4)} s: ${phases[i]}`));
     assert.ok(
-      Math.hypot(state.points.grip.x - grip.x, state.points.grip.y - grip.y) <
-        0.01,
-    )
-    return {
-      svg: scene.renderSVG(t),
-      grip: state.points.grip,
-      swing: matrices.ribbon,
+      page.includes(
+        f.scene
+          .renderSVG(t, { width: 130, height: 65 }, `f${i}`)
+          .replace('viewBox="0 0 65 40"', 'viewBox="-8 -8 81 56"'),
+      ),
+    );
+    const j = (7 * i) % 13;
+    assert.deepEqual(record(reused, times[j]), expected[j]);
+    assert.deepEqual(record(spatialScene(), times[j]), expected[j]);
+  });
+  for (const [i, b] of [
+    [5, 0],
+    [9, 7.5],
+    [11, 15],
+    [12, 15],
+  ]) {
+    assert.deepEqual(
+      f.score(times[i]).prefixes.map((p) => p.length),
+      [20, b],
+    );
+    assert.ok(
+      expected[i].svg.includes(
+        `d="M0 0L20 0 M30 10${b ? `L30 ${10 + b}` : ""}"`,
+      ),
+    );
+    if (i >= 11) assert.deepEqual([expected[i].x, expected[i].y], [30, 25]);
+  }
+  assert.deepEqual(
+    [expected[5].x, expected[5].y, expected[5].angle],
+    [25, 5, 45],
+  );
+  assert.ok(Math.abs(expected[5].swing[1]) > 0.001);
+});
+test("editing one endpoint updates ink, pencil, gaze and solved grip", () => {
+  const f = spatialScene([board[0], [board[1][0], { x: 38, y: 22 }]]);
+  const { x, y, angle, svg } = record(f, 2);
+  assert.deepEqual([x, y], [34, 16]);
+  assert.ok(Math.abs(angle - (Math.atan2(12, 8) * 180) / Math.PI) < 1e-9);
+  assert.ok(svg.includes('d="M0 0L20 0 M30 10L34 16"'));
+});
+
+test("cold completion seeks hold the pencil and ink while the actors release and react", () => {
+  for (const t of [2.65, 4]) {
+    const f = spatialScene();
+    const { svg, x, y, angle } = record(f, t);
+    assert.deepEqual([x, y, angle], [30, 25, 90]);
+    assert.ok(svg.includes('d="M0 0L20 0 M30 10L30 25"'));
+    const { goals } = f.hand.inspect(t);
+    const headY = f.observer.inspect(t).state.pose["head.y"];
+    if (t === 2.65) {
+      assert.ok(Math.abs(goals[0].weight - 0.5) < 1e-9);
+      assert.ok(headY < 18);
+    } else {
+      assert.equal(goals.length, 0);
+      assert.equal(headY, 18);
     }
   }
-}
+});
 
-test("two disconnected strokes and a swinging grip attachment survive random access", () => {
-  const e = 1 / 240
-  const times = [
-    0,
-    0.5,
-    1 - e,
-    1,
-    1 + e,
-    1.25,
-    1.5 - e,
-    1.5,
-    1.5 + e,
-    2,
-    2.5 - e,
-    2.5,
-    2.5 + e,
-  ]
-  const expected = times.map(fixture()),
-    shuffled = fixture()
-  assert.match(expected[5].svg, /M0 0h20 M30 10v0/)
-  assert.match(expected[9].svg, /M0 0h20 M30 10v7.5/)
-  assert.match(expected[12].svg, /M0 0h20 M30 10v15/)
-  assert.ok(Math.abs(expected[5].swing[1]) > 0.001)
-  for (let n = 0; n < times.length; n++) {
-    const i = (7 * n) % times.length
-    assert.deepEqual(fixture()(times[i]), expected[i])
-    assert.deepEqual(shuffled(times[i]), expected[i])
-  }
-})
+test("documented sheet command emits padded SVG cells", () => {
+  const svg = execFileSync(
+    "pnpm",
+    ["exec", "tsx", "examples/spatial-sheet.ts"],
+    { encoding: "utf8" },
+  );
+  assert.equal(svg.trim(), sheet());
+  assert.equal(svg.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
+});

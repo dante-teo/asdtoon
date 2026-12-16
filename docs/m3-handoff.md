@@ -1,0 +1,13 @@
+# M3: independent key transfer
+
+[Runnable consumer](../examples/handoff.ts) · [boundary and seek probes](../tests/handoff.ts) · [two-stroke contact and reveal recipe](task-3-motion-and-interaction.md).
+
+The key origin is A’s grip; `second` is the other grip in key space. Before 3 s, evaluate A → key → B’s approach target. A never samples B. At construction, sample the outgoing placement P at 3 once to initialize B’s contact position. From 3 s inclusive B’s separately authored translation and rotation drive the key; A retreats. Takeover reads only that trajectory and a constant socket-to-key offset, never the approach target, scene or previous sample. Both hands remain visible; only one scene element owns the key artwork.
+
+**Failing probe and fix.** Keeping P’s translation but replacing its basis by identity matches the origin exactly and misses the transformed x unit point by over 2 scene units. Heading alone also loses the reflected, unequal axis lengths. Compose the entire incoming socket matrix with `inverse(B_at_3) × P` instead. Reject a nonfinite or near-zero determinant (absolute value below 1e-12) before constructing the scene; `local`’s origin fallback is not an inverse. The boundary probes establish positional and basis agreement, not matching velocities. No visual verification or production performance inference.
+
+A second probe edited one instance’s returned grip and changed another instance’s rendered key without updating its cached contact. The inspection point is now a copy. The seek tests also read the rendered key matrix: at 3.1 s they carry three boundary points forward in B’s hand frame and compare against the SVG while varying each actor’s departure independently.
+
+**Setup effort.** By the [M2 convention](m2/README.md), 86 new nonblank Deno-formatted setup lines: 33 for constants, rig, hand/socket mapping and inverse; 53 from A’s trajectory through scene construction. Imports, fixture signature/return, tests and sampling harness excluded. One rig is reused for two hands. The socket-to-world mapping is shared by art and placement; the second grip is shared by art, approach and contact. B’s approach still repeats its contact angle and scale channels from takeover. Low-level bone pivot, socket point, reflection, axis scales, timing, approach gap, release velocities, SVG paths and layer order remain consumer controls. No ownership API or mount change.
+
+`pnpm test`, `pnpm regression` and `node docs/assessment/cross-character.mjs` exercise the focused recipe and existing checks; the unchanged six-scene baseline still compares 366 sequential/permuted samples.
