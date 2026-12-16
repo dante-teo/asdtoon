@@ -7,7 +7,7 @@ import {
   type Design,
 } from "asdtoon"
 import { sheet } from "asdtoon/debug"
-export function fixture() {
+export function geometryActor() {
   const design: Design = {
     bones: {
       base: { x: 48, y: 68 },
@@ -69,6 +69,9 @@ export function fixture() {
   })
   a.at(0).pose({ "hinge.angle": -65 }, { duration: 1 })
   a.at(1.8).turnTo("reverse")
+  return a
+}
+export function fixture(a = geometryActor()) {
   return createScene({ width: 210, height: 120, background: "white" }).add(a)
 }
 export const samples = () => sheet(fixture(), [0, 0.5, 1, 1.7], 4)
