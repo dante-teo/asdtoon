@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Added an installable character animation skill with examples and delivery guidance.
+- Made automated checks more deterministic and isolated release verification resources. The runtime and public API are unchanged from 0.3.2.
+
 ## 0.3.2
 
 - Added examples for key transfers, semantic cues across rigs, layered SVG playback and secondary motion.
