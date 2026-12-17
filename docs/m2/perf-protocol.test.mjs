@@ -33,18 +33,6 @@ test('published processes have comparable render and retained-heap measurements'
   assert.throws(() => checkHeap({ ...heap, baselineBytes: -1 }, reference));
 });
 
-test('runner isolates workers from parent NODE_OPTIONS', async () => {
-  const { execFileSync } = await import('node:child_process');
-  const helper = new URL('./perf-worker.mjs', import.meta.url).href;
-  // Probe the same subprocess launcher without timing renders or collecting heaps.
-  const script = `process.env.NODE_OPTIONS = '--not-a-node-option';
-    const { runWorker } = await import(${JSON.stringify(helper)});
-    console.log(JSON.stringify(runWorker(['--expose-gc', '-e',
-      'console.log(JSON.stringify([typeof global.gc, process.env.NODE_OPTIONS ?? null]))'])));`;
-  const output = execFileSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
-  assert.deepEqual(JSON.parse(output), ['function', null]);
-});
-
 test('worker launch isolates options and diagnoses failures', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'm2-worker-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

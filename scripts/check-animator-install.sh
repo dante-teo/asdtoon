@@ -6,7 +6,7 @@ if [ "$#" -ne 1 ]; then
   echo "Usage: sh scripts/check-animator-install.sh EMPTY_EXTERNAL_DIRECTORY" >&2
   exit 2
 fi
-scratch=$(CDPATH= cd -- "$1" && pwd -P)
+scratch=$(CDPATH='' cd -- "$1" && pwd -P)
 case "$scratch/" in
   "$root/"*) echo "Scratch directory must be outside the checkout" >&2; exit 2 ;;
 esac
@@ -15,10 +15,14 @@ project=$scratch/project
 mkdir "$project" "$scratch/consumer"
 cd "$project"
 printf '%s\n' '{"private":true}' > package.json
-pnpm dlx skills@1.11.0 add "$root" --list --project --no-telemetry
+pnpm dlx skills@1.11.0 add "$root" --list --project --no-telemetry > listing.txt
+grep -F asdtoon-animator listing.txt
 pnpm dlx skills@1.11.0 install "$root" --skill asdtoon-animator --project --agent codex --copy --yes --no-telemetry
 skill=.agents/skills/asdtoon-animator
 test -d "$skill"
+test ! -L "$skill"
+for ref in runtime roll; do test -s "$skill/references/$ref.md"; done
+test ! -e "$skill/examples/node_modules"
 test -z "$(find .agents -type l -print)"
 diff -r "$root/skills/asdtoon-animator" "$skill"
 cp -R "$skill" "$scratch/consumer/"

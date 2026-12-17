@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { Resvg } from "@resvg/resvg-js"
+import { outline, swingingScene, clippedActor } from "./fixtures/art.js"
 import {
   createCharacter,
   createScene,
@@ -12,50 +12,16 @@ import {
   mount,
   frames,
   apply,
-  segments,
-  silhouette,
   type Design,
 } from "asdtoon"
 import { sheet, overlay } from "asdtoon/debug"
-
-const raster = (svg: string) =>
-  new Resvg(svg, { font: { loadSystemFonts: false } }).render()
 
 const ink = { color: "black", width: 3 }
 const now = { duration: 0 }
 const near = (a: number, b: number) =>
   assert.ok(Math.abs(a - b) < 1e-7, a + " != " + b)
-test("continuous outline suppresses inner strokes at the elbow and shared shoulder", () => {
-  const design: Design = {
-    bones: { a: { x: 20, y: 20 }, b: { x: 65, y: 20 }, c: { x: 65, y: 70 } },
-    parts: {},
-  }
-  const o = {
-    from: "a",
-    through: "b",
-    to: "c",
-    width: [24, 20, 14],
-    fill: "red",
-    outline: ink,
-  }
-  const sample = (art: ReturnType<typeof limb>) => {
-    const a = createCharacter(design)
-    a.parts.limb = { art }
-    const rgba = raster(
-      createScene({ width: 100, height: 100 }).add(a).renderSVG(0),
-    ).pixels
-    return (x: number, y: number) => rgba[(100 * y + x) * 4]
-  }
-  const joined = sample(
-    silhouette(
-      ink,
-      { bone: "a", shape: '<circle r="16"/>', fill: "red" },
-      ...segments(o),
-    ),
-  )
-  for (let x = 20; x <= 65; x++) assert.equal(joined(x, 20), 255)
-  for (let y = 20; y <= 70; y++) assert.equal(joined(65, y), 255)
-  assert.equal(sample(limb({ ...o, connection: "segmented" }))(54, 20), 0)
+test("limb widths and coincident endpoints", () => {
+  const { design, o } = outline(ink)
   assert.throws(() => limb({ ...o, width: [1] }), /width/)
   assert.doesNotMatch(
     draw(limb({ ...o, to: "b" }), createCharacter(design).evaluate(0)),
@@ -212,20 +178,7 @@ test("performance defaults respect explicit timing and amplitude, custom dispatc
   )
 })
 test("debug overlay, serializable snapshots and shuffled synthetic samples", () => {
-  const a = createCharacter({
-    bones: { root: { x: 30, y: 20 }, tip: { parent: "root", y: 60 } },
-    parts: {
-      line: { art: limb({ from: "root", to: "tip", width: 10, fill: "red" }) },
-    },
-  })
-  a.at(0).pose({ "root.angle": 120 }, { duration: 15 })
-  a.attach("block", {
-    anchor: "tip",
-    orientation: "gravity",
-    swing: {},
-    art: '<rect width="10" height="15"/>',
-  })
-  const scene = createScene({ width: 160, height: 90 }).add(a)
+  const { scene, a } = swingingScene()
   assert.match(overlay(a, 0), /tip/)
   const expected = scene.renderSVG(11.22)
   for (const t of [17, 5.4, 0, 8.8, 12])
@@ -234,10 +187,10 @@ test("debug overlay, serializable snapshots and shuffled synthetic samples", () 
     )
   assert.equal(scene.renderSVG(11.22), expected)
   const svg = sheet(scene, [0, 2, 4, 6], 2, { width: 320, height: 180 })
-  assert.equal(raster(svg).height, 360)
+  assert.match(svg, /height="360"/)
 })
 import { bindVertex, skinPath } from "asdtoon"
-import { fixture, samples } from "../examples/geometry.js"
+import { fixture } from "../examples/geometry.js"
 test("bind weights normalize, rotate and mirror independently of sampling order", () => {
   const scene = fixture(),
     get = (t: number) => scene.evaluate(t).actors[0]
@@ -259,7 +212,6 @@ test("bind weights normalize, rotate and mirror independently of sampling order"
     () => bindVertex(rest, { ...v, weights: { other: 1 } }),
     /bind bone/,
   )
-  assert.equal(raster(samples()).width, 840)
 })
 test("nonzero layer constraint releases, mapped face and two point axis", () => {
   const a = createCharacter({
@@ -292,22 +244,8 @@ test("nonzero layer constraint releases, mapped face and two point axis", () => 
   })
   assert.match(draw(art, sample(0)), /wink/)
 })
-import { clipped } from "asdtoon"
 test("arbitrary gaze axes and clipped sheets preserve metadata and isolate ids", () => {
-  const actor = createCharacter({
-    bones: { axis: { x: 12, y: 12 } },
-    gaze: { bone: "axis" },
-    parts: {
-      panel: {
-        art: clipped(
-          "edge",
-          '<rect width="20" height="20"/>',
-          '<circle data-test="asd0_text" cx="20" cy="20" r="10"/>',
-        ),
-      },
-    },
-  })
-  actor.at(0).lookAt({ x: 100, y: 12 }, now)
+  const actor = clippedActor()
   near(actor.evaluate(0).pose.gazeX, 1)
   actor.at(1).tiltHead(90, now)
   near(actor.evaluate(1).pose.gazeY, -1)
@@ -318,11 +256,6 @@ test("arbitrary gaze axes and clipped sheets preserve metadata and isolate ids",
   )
   assert.match(svg, /url\(#sample1asd0_edge\)/)
   assert.match(svg, /data-test="asd0_text"/)
-  const rgba = raster(svg).pixels
-  for (const x of [0, 40]) {
-    assert.equal(rgba[(80 * 17 + x + 17) * 4 + 3], 255)
-    assert.equal(rgba[(80 * 17 + x + 22) * 4 + 3], 0)
-  }
 })
 test("full replacement preserves exact authored values against moving constraints", () => {
   const a = createCharacter({ bones: { head: {} }, parts: {} })

@@ -35,11 +35,14 @@
   ],
   "scripts": {
     "build": "tsc && tsc -p tsconfig.check.json",
-    "test": "pnpm build && node scripts/test.mjs",
+    "test": "node scripts/test.mjs",
     "preview": "tsx examples/preview.ts",
     "bench": "tsx examples/bench.ts",
     "regression": "tsx examples/regression.ts",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "test:integration": "node scripts/test.mjs --integration",
+    "test:e2e": "sh scripts/e2e.sh",
+    "test:performance": "pnpm bench && node docs/m2/performance.mjs && tsx docs/m6/measure.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

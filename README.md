@@ -54,7 +54,9 @@ New to custom rigs? [Animate a grouped orb without a template](docs/first-orb.md
 
 ## Development
 
-Use Node from `.nvmrc` and pnpm from `package.json#packageManager`. Run `pnpm install --frozen-lockfile`, then `pnpm test` to compile the SDK, check examples and execute the tests. Set `TEST_CONCURRENCY=1` for serial execution or `2` (default). Keep timing and heap measurements outside the functional suite; see [runner configuration](docs/assessment/task-1-functional-suite.md) and [testing conventions](docs/agents.md). Run `pnpm regression` for geometric PNG grids, `pnpm preview` for an optional seekable hinge fixture, `pnpm bench` for measurements and `pnpm pack` for a distributable build. Run `pnpm build` after edits before using individual examples.
+Use `.nvmrc` and `package.json#packageManager`, then `pnpm install --frozen-lockfile`. `pnpm test` runs offline against source. Focus with `pnpm test tests/sdk.ts --test-name-pattern="world pins"`. PRs and main pushes also check formatting and run `pnpm build` (SDK compilation and strict example/test checks). Build before running examples such as `pnpm preview`.
+
+Daily: `pnpm test:integration` and `pnpm test:e2e "$external_scratch_parent"` (raster, installation and packed checks). Weekly: `pnpm build && pnpm test:performance`. See [verification](docs/verification.md) for prerequisites and [agent conventions](docs/agents.md).
 
 MIT · See [LICENSE](LICENSE).
 

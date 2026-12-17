@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { Resvg } from "@resvg/resvg-js"
+import { trimmed } from "./fixtures/art.js"
 import {
   createCharacter,
   createScene,
@@ -10,24 +10,14 @@ import {
   Timeline,
   draw,
   faceRig,
-  apply,
   mount,
   articulated,
   circle,
   type Design,
 } from "asdtoon"
-import { probe, top } from "../examples/occlusion.js"
+import { top } from "../examples/occlusion.js"
 
 const now = { duration: 0 }
-function pixels(svg: string) {
-  const { pixels, width } = new Resvg(svg, {
-    font: { loadSystemFonts: false },
-  }).render()
-  return (x: number, y: number) =>
-    pixels
-      .subarray((width * y + x) * 4, (width * y + x) * 4 + 3)
-      .toString("hex")
-}
 test("shirt depth offsets trim and arms unless an arm has explicit depth", () => {
   const options = { ...top, trim: rect({ width: 40, height: 4 }) }
   const defaults = shirt(options).parts
@@ -42,44 +32,8 @@ test("shirt depth offsets trim and arms unless an arm has explicit depth", () =>
   )
 })
 
-test("reported reach retains skin, sleeve contour and unbroken shoulder", () => {
-  const { scene, a } = probe()
-  const rest = pixels(scene.renderSVG(0))
-  for (let y = 160; y < 210; y++) assert.equal(rest(111, y), "ffffff")
-  const end = pixels(scene.renderSVG(1))
-  assert.equal(end(195, 174), "ffd2b8")
-  assert.equal(end(170, 202), "ffffff")
-  assert.ok(
-    Array.from({ length: 50 }, (_, i) => end(170, 178 + i)).filter(
-      (c) => c === "27253e",
-    ).length >= 3,
-  )
-  a.at(2).pose({ mirror: 1 }, now)
-  a.at(2)
-    .release("armL", now)
-    .pose(
-      {
-        "armL.angle": a.evaluate(1).pose["armL.angle"],
-        "foreL.angle": a.evaluate(1).pose["foreL.angle"],
-      },
-      now,
-    )
-  assert.equal(pixels(scene.renderSVG(2))(114, 174), "ffd2b8")
-})
-test("trim remains below the wrist at intermediate times and after depth changes", () => {
-  const { a, scene } = probe({
-    ...top,
-    trim: rect({ x: -60, y: -97, width: 120, height: 110, fill: "red" }),
-    depth: { L: (s) => (s.time < 2 ? 5 : 3), R: 4 },
-  })
-  a.attach("band", { anchor: "handL", art: circle({ r: 4, fill: "blue" }) })
-  for (const t of [0.31, 0.34, 0.38, 0.41, 0.46, 0.5, 1]) {
-    const p = a.evaluate(t).points.handL
-    const rgb = pixels(scene.renderSVG(t))
-    assert.equal(rgb(Math.round(p.x), Math.round(p.y)), "0000ff")
-    const finger = apply(a.evaluate(t).world.handL, { x: 0, y: 14 })
-    assert.equal(rgb(Math.round(finger.x), Math.round(finger.y)), "ffd2b8")
-  }
+test("trim ordering changes at the depth boundary", () => {
+  const { a } = trimmed()
   assert.deepEqual(a.inspect(1).order.slice(-3), [
     "main.armR",
     "main.armL",
@@ -255,10 +209,7 @@ test("invalid references, transforms, input weights and conflicts", () => {
     /attachment/,
   )
   a.at(0).override({ x: 4 })
-  assert.throws(
-    () => a.at(1).override({ x: 20, y: NaN }),
-    /Invalid override y/,
-  )
+  assert.throws(() => a.at(1).override({ x: 20, y: NaN }), /Invalid override y/)
   assert.equal(a.evaluate(2).pose.x, 4)
   assert.equal(a.inspect(2).overrides.length, 1)
   const b = createCharacter({ ...humanoidRig(), views: { front: {} } })

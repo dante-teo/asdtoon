@@ -1,6 +1,6 @@
 # M2 rendering cost and retained heap
 
-For current verification, use `pnpm install --frozen-lockfile` and `pnpm build` from the checkout root. `pnpm test` includes protocol correctness but does **not** run the benchmark. Run `node docs/m2/performance.mjs` separately, and `node --no-expose-gc docs/m2/heap.mjs` to exercise the no-GC path. See the [current audit](../assessment/task-5-verification.md); the table below is historical. For the recorded [individual results](performance-results.json), Deno 2.9.9 emitted JS only; Node 26.14.0 loaded the package exports from `dist` and the TS examples natively:
+For current verification, use `pnpm install --frozen-lockfile` and `pnpm build` from the checkout root. `pnpm test` includes protocol correctness but does **not** run the benchmark. Run `node docs/m2/performance.mjs` separately, and `node --no-expose-gc docs/m2/heap.mjs` to exercise the no-GC path. See the [current commands](../verification.md); the table below is historical. For the recorded [individual results](performance-results.json), Deno 2.9.9 emitted JS only; Node 26.14.0 loaded the package exports from `dist` and the TS examples natively:
 
 ```sh
 DENO_DIR=$PWD/output/tools deno transpile --no-config --no-lock --no-check --no-npm --no-remote --outdir dist src/*.ts && cp dist/src/*.js dist/

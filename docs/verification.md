@@ -1,6 +1,25 @@
 # Verification
 
-For the current checkout, see the [determinism audit: commands and results](assessment/task-5-verification.md).
+## Current checkout
+
+Use Node 26.14.0 (`.nvmrc`) and pnpm 11.28.13 from the repository root. After `pnpm install --frozen-lockfile`, routine tests need no registry, service, browser, rasterizer or build.
+
+```sh
+pnpm test tests/sdk.ts
+pnpm test docs/m2/samples.test.mjs
+pnpm test tests/sdk.ts --test-name-pattern="world pins"
+pnpm test
+pnpm build
+```
+
+PRs and main pushes run Prettier on runner/configuration files, the fast suite once without `dist`, then `pnpm build` (declarations plus strict no-emit example/test checks). Empty suites and unmatched name filters fail. The wrapper uses tsx paths only for tests and their children; examples run separately need a fresh build. Keep deterministic SVG, numeric, mock-boundary and internal integration checks in `tests/*.ts` or `docs/m2/*.test.mjs`. Compare distinct failure modes, not more permutations of equivalent inputs. For reliability run `TEST_CONCURRENCY=1 pnpm test` then `TEST_CONCURRENCY=2 pnpm test` twice (default 2); restart after repairs.
+
+Both scheduled Linux workflows also accept manual dispatch:
+
+- **Daily**: `pnpm test:integration` runs `tests/integration/*.ts` (Resvg native dependency, POSIX signals and loopback). Focus e.g. `pnpm test:integration tests/integration/pixels.ts`. `pnpm test:e2e "$external_scratch_parent"` needs an existing writable directory outside the checkout, POSIX shell utilities, npm, Ruby/YAML and registry access or cached skill dependencies. It packs once (prepack builds), checks three offline consumers and cleanup, generates PNG and M2 evidence in both sheet orders, checks path rejection and runs `sh tests/skill-install.sh "$external_scratch_parent"` for copied and relocated lessons. Only owned temporary children are removed. See [artifact instructions](agents.md) to retain individual outputs.
+- **Sunday**: `pnpm build && pnpm test:performance` runs `pnpm bench`, `node docs/m2/performance.mjs` (includes cross-character and GC heap workers) and `pnpm exec tsx docs/m6/measure.mjs`. Run one after building for focused measurements. Do not turn elapsed times into correctness assertions.
+
+Do not overlap builds or packs. Manual main-branch release verification builds first, runs `pnpm test --dist` and `pnpm test:integration --dist` against package exports, generates regression PNGs and checks the single archive handed to trusted publishing. See the [suite report](assessment/test-tiers.md); the [earlier audit](assessment/task-5-verification.md) describes a historical checkout.
 
 ## Historical verification of 0.3.0
 
@@ -11,6 +30,7 @@ Run from the checkout. The verification below used Node 26.14.0 and pnpm 11.28.1
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
+pnpm build
 pnpm regression
 pnpm bench
 pnpm pack

@@ -4,11 +4,11 @@ The lantern is original synthetic artwork for the [roadmap](../task-7-roadmap.md
 
 `host.ts` parses a fresh attribute tree per mount. The preorder source inventory records all elements and attributes before namespacing; the second snapshot excludes only the carrier and spark placement wrappers. Inherited paint stays on the housing, not baked into its pane. Lookup uses one shared document. The fixture rewrites whole attribute values `url(#id)` and fragment-only `href`/`xlink:href` (`id` uses letters, digits, underscores or hyphens). It does not rewrite CSS selectors, stylesheets, inline style declarations, SMIL timing references or external URLs. This is not a general SVG importer or browser renderer.
 
-Run `pnpm build && pnpm exec tsx --test tests/m5-fixture.ts`.
+Run `pnpm test tests/m5-fixture.ts`.
 
 For fixed topology, `binding.ts` projects the first actor's evaluated leaf world matrix and optional glow once per frame. Pass the frozen samples to each `bind(copy.targets, parentCTM, samples)`. Supply the actual, fixed carrier parent-to-scene matrix (including any viewport mapping); rebind if that coordinate system changes. As in [the M1 coordinate contract](../first-orb.md), matrix order matters: the carrier receives `inverse(parentCTM) × world`, and the housing keeps its authored inner transform. A missing leaf is an error; absent glow restores the captured opacity attribute, removing it only if the artwork had none. A host can omit the spark handle entirely. The recipe does not reconcile changing layers or topology: keep `scene.renderSVG(t)` for those frames.
 
-`seek(frame)` addresses the shared table; `apply(project(scene.evaluate(t)))` accepts a live projection instead. Each binding owns only the two indicated attributes on its own handles. `restore()` reinstates the captured setup strings (or removes originally absent attributes), is repeatable, and does not disable later seeks. The transport should stop scheduling before restoration. Run `pnpm build && pnpm exec tsx --test tests/playback.ts`.
+`seek(frame)` addresses the shared table; `apply(project(scene.evaluate(t)))` accepts a live projection instead. Each binding owns only the two indicated attributes on its own handles. `restore()` reinstates the captured setup strings (or removes originally absent attributes), is repeatable, and does not disable later seeks. The transport should stop scheduling before restoration. Run `pnpm test tests/playback.ts`.
 
 `transport(clock, durationSeconds, display, loopFps?)` owns one playback position. For continuous playback pass `t => binding.apply(project(scene.evaluate(t)))`; for a frame table pass e.g. `t => binding.seek(Math.round(t * 4))` and loop at 4 fps. The clock supplies monotonic milliseconds and a cancel function per one-shot request. Rates must be positive and no greater than `Number.MAX_SAFE_INTEGER`. Scheduled ticks skip unchanged display times; an explicit seek always reapplies the sample. If display throws, playback stops. Nonlooping playback holds the endpoint until sought elsewhere; loops wrap before selecting the displayed frame. Pause before restoring the binding.
 
@@ -29,9 +29,8 @@ Use Node 26 (tested): the cross-character runner imports TypeScript directly.
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm exec tsx --test tests/m5-fixture.ts tests/playback.ts tests/m5-transport.ts
+pnpm test tests/m5-fixture.ts tests/playback.ts tests/m5-transport.ts
 sh docs/m5/check.sh "$external_scratch_parent" "$archive"
-pnpm test
 pnpm regression
 node docs/assessment/cross-character.mjs
 ```

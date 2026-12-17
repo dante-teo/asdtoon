@@ -48,7 +48,9 @@ await writeFrame(scene, "probe.svg", 1)
 - [动作与覆盖](docs/actions.md) · [面部控制](docs/faces.md) · [轮廓插值](docs/contours.md)
 - [调试](docs/debug.md) · [智能体指南](docs/agents.md) · [独立使用示例](examples/consumer.ts)
 
-在源码目录运行 `pnpm install` 和 `pnpm test`。用 `pnpm regression` 生成几何测试图，用 `pnpm preview` 检查关节运动，用 `pnpm bench` 测量性能，用 `pnpm pack` 生成本地安装包。
+按 `.nvmrc` 和 `package.json#packageManager` 安装工具，运行 `pnpm install --frozen-lockfile`。`pnpm test` 直接离线测试源码；用 `pnpm test tests/sdk.ts --test-name-pattern="world pins"` 选择用例。PR 和 main 推送还检查格式并运行 `pnpm build`（编译 SDK，严格检查示例和测试）。单独运行 `pnpm preview` 等示例前请先构建。
+
+每日运行 `pnpm test:integration` 和 `pnpm test:e2e "$external_scratch_parent"`（像素、安装和打包验证，需仓库外的临时目录、Ruby 和软件源访问或缓存）；每周运行 `pnpm build && pnpm test:performance`。详见[验证指南](docs/verification.md)。
 
 ### 面向智能体的动画技能
 
