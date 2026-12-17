@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Added examples for key transfers, semantic cues across rigs, layered SVG playback and secondary motion.
+- Added a first animation guide and performance benchmarks. The runtime and public API are unchanged from 0.3.1.
+
 ## 0.3.1
 
 - Added a [consumer roadmap](docs/task-7-roadmap.md) and reproducible examples for comparing character rigs.
