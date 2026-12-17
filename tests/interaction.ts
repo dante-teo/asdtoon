@@ -1,4 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { execFile } from "node:child_process";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spatialScene, board } from "../examples/spatial-score.js";
@@ -108,12 +110,32 @@ test("cold completion seeks hold the pencil and ink while the actors release and
   }
 });
 
-test("documented sheet command emits padded SVG cells", () => {
-  const svg = execFileSync(
-    "pnpm",
-    ["exec", "tsx", "examples/spatial-sheet.ts"],
-    { encoding: "utf8" },
+function runExample(name: string) {
+  const root = new URL("../", import.meta.url);
+  return promisify(execFile)(
+    process.execPath,
+    [
+      "--import",
+      import.meta.resolve("tsx"),
+      fileURLToPath(new URL(`examples/${name}.ts`, root)),
+    ],
+    { cwd: root, encoding: "utf8", timeout: 60_000, killSignal: "SIGKILL" },
   );
-  assert.equal(svg.trim(), sheet());
+}
+
+test("documented sheet command emits padded SVG cells", async () => {
+  const { stdout: svg } = await runExample("spatial-sheet");
+  assert.equal(svg, sheet() + "\n");
   assert.equal(svg.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
+});
+
+test("failed sheet invocation identifies the command and loader error", async () => {
+  await assert.rejects(runExample("nonexistent-sheet"), (err: Error) => {
+    assert.match(
+      err.message,
+      /Command failed: .*--import .*nonexistent-sheet\.ts/,
+    );
+    assert.match(err.message, /ERR_MODULE_NOT_FOUND/);
+    return true;
+  });
 });

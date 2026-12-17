@@ -8,8 +8,9 @@ import { sample } from "./samples.mjs";
 import { comparePosition } from "./motion.ts";
 import { checkGeometry } from "./geometry.ts";
 
-const directory = "output/m2";
-mkdirSync(directory, { recursive: true });
+const directory = process.env.ASDTOON_OUTPUT_DIR ?? "output/m2";
+// Explicit destinations are exclusively claimed by one run.
+mkdirSync(directory, { recursive: process.env.ASDTOON_OUTPUT_DIR === undefined });
 const save = (name, text) => writeFileSync(`${directory}/${name}`, text);
 const json = (name, data) => save(name, JSON.stringify(data, null, 2) + "\n");
 const baseline = createBaseline();

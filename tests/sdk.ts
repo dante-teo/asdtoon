@@ -1,7 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { SaxesParser } from "saxes"
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises"
+import { syncBuiltinESMExports } from "node:module"
+import fs, { access, mkdtemp, readFile, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
@@ -193,21 +194,93 @@ test("random access and repeated hinge motion continuity", () => {
     last = next
   }
 })
-test("Node sequence", async () => {
+async function withSequenceDir(run: (dir: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), "asd-"))
   try {
-    const scene = createScene({ width: 100, height: 100, fps: 30 }).add(
-      createCharacter(rig),
-    )
-    await writeSequence(scene, dir, 8, 2)
-    assert.deepEqual((await readdir(dir)).sort(), ["000008.svg", "000009.svg"])
-    assert.equal(
-      await readFile(join(dir, "000009.svg"), "utf8"),
-      scene.renderSVG(0.3),
-    )
+    await run(dir)
   } finally {
     await rm(dir, { recursive: true })
+    await assert.rejects(access(dir), { code: "ENOENT" })
   }
+}
+
+test("independent concurrent Node sequences", async (t) => {
+  await withSequenceDir((first) =>
+    withSequenceDir(async (second) => {
+      const pending = new Set(
+        [first, second].map((dir) => join(dir, "000008.svg")),
+      )
+      let release!: () => void
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const writeFile = fs.writeFile
+      let expired = false
+      const guard = setTimeout(() => {
+        expired = true
+        release()
+      }, 30_000)
+      const hook = t.mock.method(
+        fs,
+        "writeFile",
+        async (...args: Parameters<typeof writeFile>) => {
+          if (typeof args[0] === "string" && pending.delete(args[0])) {
+            if (!pending.size) release()
+            await gate
+            assert.ok(!expired, "Timed out waiting for both first-frame writes")
+          }
+          return writeFile(...args)
+        },
+      )
+      try {
+        syncBuiltinESMExports()
+        const exports = [first, second].map(async (dir, index) => {
+          const width = [100, 120][index]
+          const actor = createCharacter(rig)
+          actor.parts.tip = { bone: "tip", art: '<circle r="5"/>' }
+          actor.at(0).pose({ x: 30 }, { duration: 1 })
+          const scene = createScene({ width, height: 100, fps: 30 }).add(actor)
+          await writeSequence(scene, dir, 8, 2)
+          const names = ["000008.svg", "000009.svg"]
+          assert.deepEqual((await readdir(dir)).sort(), names)
+          for (const [i, name] of names.entries())
+            assert.equal(
+              await readFile(join(dir, name), "utf8"),
+              scene.renderSVG((8 + i) / 30),
+            )
+        })
+        for (const result of await Promise.allSettled(exports))
+          if (result.status === "rejected") throw result.reason
+        assert.equal(pending.size, 0, "both exports reached the write barrier")
+      } finally {
+        clearTimeout(guard)
+        hook.mock.restore()
+        syncBuiltinESMExports()
+      }
+    }),
+  )
+})
+
+test("partial sequence is cleaned up after a render error", async () => {
+  await assert.rejects(
+    withSequenceDir(async (dir) => {
+      const scene = createScene({ width: 100, height: 100, fps: 30 }).add(
+        ({ time }) => {
+          if (time === 9 / 30) throw Error("second frame rejected")
+          return '<circle r="1"/>'
+        },
+      )
+      try {
+        await writeSequence(scene, dir, 8, 2)
+      } finally {
+        assert.equal(
+          await readFile(join(dir, "000008.svg"), "utf8"),
+          scene.renderSVG(8 / 30),
+        )
+      }
+    }),
+    /second frame rejected/,
+  )
 })
 
 test("relative starts, repeated waits and inclusive ends land on exact frames", () => {

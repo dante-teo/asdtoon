@@ -35,19 +35,20 @@
   ],
   "scripts": {
     "build": "tsc && tsc -p tsconfig.check.json",
-    "test": "pnpm build && tsx --test tests/*.ts",
+    "test": "pnpm build && node scripts/test.mjs",
     "preview": "tsx examples/preview.ts",
     "bench": "tsx examples/bench.ts",
     "regression": "tsx examples/regression.ts",
     "prepack": "pnpm build"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "tsx": "^4.20.6",
-    "@types/node": "^24",
-    "@resvg/resvg-js": "^2.6.2",
-    "saxes": "^6",
-    "prettier": "^3.6.2",
-    "esbuild": "^0.27.0"
-  }
+    "typescript": "5.9.3",
+    "tsx": "4.23.16",
+    "@types/node": "24.19.5",
+    "@resvg/resvg-js": "2.6.2",
+    "saxes": "6.0.0",
+    "prettier": "3.10.3",
+    "esbuild": "0.27.7"
+  },
+  "packageManager": "pnpm@11.28.13"
 }

@@ -27,6 +27,9 @@ function fixture(loop?: number) {
     player,
     queue,
     carrier,
+    elapse(delta: number) {
+      ms += delta;
+    },
     advance(delta: number) {
       ms += delta;
       for (const fn of [...queue]) {
@@ -55,6 +58,28 @@ test("pause, seek and terminate at accelerated endpoint", () => {
   a.advance(125);
   a.expect(8);
   assert.equal(a.queue.size, 0);
+});
+test("late one-shot delivery after restart crosses endpoint or loop periods", () => {
+  for (const loop of [undefined, 4]) {
+    const a = fixture(loop);
+    a.player.play();
+    const stale = [...a.queue][0]!;
+    a.player.pause();
+    a.player.play();
+    const current = [...a.queue][0]!;
+    const writes = a.carrier.writes;
+    a.elapse(3375);
+    stale();
+    a.expect(0);
+    assert.equal(a.carrier.writes, writes);
+    assert.deepEqual([...a.queue], [current]);
+    a.advance(0);
+    a.expect(loop ? 2 : 8);
+    assert.equal(a.carrier.writes, writes + 1);
+    assert.equal(a.queue.size, loop ? 1 : 0);
+    a.player.dispose();
+    assert.equal(a.queue.size, 0);
+  }
 });
 test("rate changes preserve position and reject unsupported values atomically", () => {
   const a = fixture();
