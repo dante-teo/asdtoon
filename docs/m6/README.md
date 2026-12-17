@@ -14,7 +14,8 @@ From the checkout, with Node 26.14.0 and pnpm:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm test
+pnpm test tests/secondary.ts
+pnpm build
 node docs/assessment/cross-character.mjs
 pnpm exec tsx docs/m6/measure.mjs > measurements.json
 ```

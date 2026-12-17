@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "asdtoon": ["./src/index.ts"],
+      "asdtoon/debug": ["./src/debug.ts"],
+      "asdtoon/node": ["./src/node.ts"],
+      "asdtoon/contours": ["./src/contours.ts"]
+    }
+  }
+}

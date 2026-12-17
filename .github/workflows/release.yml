@@ -36,7 +36,9 @@ jobs:
           test "$(node -p "require('./package.json').version")" = "$VERSION"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm test --dist
+      - run: pnpm test:integration --dist
       - name: Generate regression evidence and pack once
         run: |
           artifacts=$(mktemp -d "$RUNNER_TEMP/asdtoon-release-XXXXXX")
