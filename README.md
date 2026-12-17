@@ -54,7 +54,7 @@ New to custom rigs? [Animate a grouped orb without a template](docs/first-orb.md
 
 ## Development
 
-Run `pnpm install`, then `pnpm test` to compile the SDK, check examples and execute the tests. Run `pnpm regression` for geometric PNG grids, `pnpm preview` for an optional seekable hinge fixture, `pnpm bench` for measurements and `pnpm pack` for a distributable build. Run `pnpm build` after edits before using individual examples.
+Use Node from `.nvmrc` and pnpm from `package.json#packageManager`. Run `pnpm install --frozen-lockfile`, then `pnpm test` to compile the SDK, check examples and execute the tests. Set `TEST_CONCURRENCY=1` for serial execution or `2` (default). Keep timing and heap measurements outside the functional suite; see [runner configuration](docs/assessment/task-1-functional-suite.md) and [testing conventions](docs/agents.md). Run `pnpm regression` for geometric PNG grids, `pnpm preview` for an optional seekable hinge fixture, `pnpm bench` for measurements and `pnpm pack` for a distributable build. Run `pnpm build` after edits before using individual examples.
 
 MIT · See [LICENSE](LICENSE).
 

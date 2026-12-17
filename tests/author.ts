@@ -18,6 +18,9 @@ import {
 } from "asdtoon"
 import { sheet, overlay } from "asdtoon/debug"
 
+const raster = (svg: string) =>
+  new Resvg(svg, { font: { loadSystemFonts: false } }).render()
+
 const ink = { color: "black", width: 3 }
 const now = { duration: 0 }
 const near = (a: number, b: number) =>
@@ -38,9 +41,9 @@ test("continuous outline suppresses inner strokes at the elbow and shared should
   const sample = (art: ReturnType<typeof limb>) => {
     const a = createCharacter(design)
     a.parts.limb = { art }
-    const rgba = new Resvg(
+    const rgba = raster(
       createScene({ width: 100, height: 100 }).add(a).renderSVG(0),
-    ).render().pixels
+    ).pixels
     return (x: number, y: number) => rgba[(100 * y + x) * 4]
   }
   const joined = sample(
@@ -231,7 +234,7 @@ test("debug overlay, serializable snapshots and shuffled synthetic samples", () 
     )
   assert.equal(scene.renderSVG(11.22), expected)
   const svg = sheet(scene, [0, 2, 4, 6], 2, { width: 320, height: 180 })
-  assert.equal(new Resvg(svg).render().height, 360)
+  assert.equal(raster(svg).height, 360)
 })
 import { bindVertex, skinPath } from "asdtoon"
 import { fixture, samples } from "../examples/geometry.js"
@@ -256,7 +259,7 @@ test("bind weights normalize, rotate and mirror independently of sampling order"
     () => bindVertex(rest, { ...v, weights: { other: 1 } }),
     /bind bone/,
   )
-  assert.equal(new Resvg(samples()).render().width, 840)
+  assert.equal(raster(samples()).width, 840)
 })
 test("nonzero layer constraint releases, mapped face and two point axis", () => {
   const a = createCharacter({
@@ -315,7 +318,7 @@ test("arbitrary gaze axes and clipped sheets preserve metadata and isolate ids",
   )
   assert.match(svg, /url\(#sample1asd0_edge\)/)
   assert.match(svg, /data-test="asd0_text"/)
-  const rgba = new Resvg(svg).render().pixels
+  const rgba = raster(svg).pixels
   for (const x of [0, 40]) {
     assert.equal(rgba[(80 * 17 + x + 17) * 4 + 3], 255)
     assert.equal(rgba[(80 * 17 + x + 22) * 4 + 3], 0)

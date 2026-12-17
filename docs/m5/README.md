@@ -30,7 +30,7 @@ Use Node 26 (tested): the cross-character runner imports TypeScript directly.
 pnpm install --frozen-lockfile
 pnpm build
 pnpm exec tsx --test tests/m5-fixture.ts tests/playback.ts tests/m5-transport.ts
-sh docs/m5/check.sh
+sh docs/m5/check.sh "$external_scratch_parent" "$archive"
 pnpm test
 pnpm regression
 node docs/assessment/cross-character.mjs

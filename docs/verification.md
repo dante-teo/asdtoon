@@ -1,4 +1,8 @@
-# Local verification of 0.3.0
+# Verification
+
+For the current checkout, see the [determinism audit: commands and results](assessment/task-5-verification.md).
+
+## Historical verification of 0.3.0
 
 ## Reproduction
 

@@ -29,33 +29,30 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version-file: .nvmrc
       - name: Check release version
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$(node -p "require('./package.json').version")" = "$VERSION"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 11.28.13
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: pnpm regression
-      - run: pnpm pack
-      - name: Test the packed public API outside the checkout
+      - name: Generate regression evidence and pack once
         run: |
-          mkdir "$RUNNER_TEMP/consumer"
-          cp examples/consumer.ts "asdtoon-$VERSION.tgz" "$RUNNER_TEMP/consumer/"
-          cd "$RUNNER_TEMP/consumer"
-          echo '{"private":true,"type":"module"}' > package.json
-          pnpm add "./asdtoon-$VERSION.tgz"
-          pnpm add -D typescript@5.9.3 @types/node@24.19.5
-          pnpm exec tsc --module NodeNext --target ES2022 --strict consumer.ts
-          node consumer.js
+          artifacts=$(mktemp -d "$RUNNER_TEMP/asdtoon-release-XXXXXX")
+          echo "ARTIFACTS=$artifacts" >> "$GITHUB_ENV"
+          ASDTOON_OUTPUT_DIR="$artifacts/png" pnpm regression
+          pnpm pack --pack-destination "$artifacts"
+      - name: Test the packed public API outside the checkout
+        run: sh docs/check-packed-release.sh "$RUNNER_TEMP" "$ARTIFACTS/asdtoon-$VERSION.tgz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: asdtoon-${{ inputs.version }}.tgz
+          path: ${{ env.ARTIFACTS }}/asdtoon-${{ inputs.version }}.tgz
           if-no-files-found: error
+      - name: Clean local verification artifacts after handoff
+        if: ${{ always() && env.ARTIFACTS != '' }}
+        run: rm -rf -- "$ARTIFACTS"
 
   publish:
     needs: verify

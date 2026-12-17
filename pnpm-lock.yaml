@@ -9,25 +9,25 @@ importers:
   .:
     devDependencies:
       '@resvg/resvg-js':
-        specifier: ^2.6.2
+        specifier: 2.6.2
         version: 2.6.2
       '@types/node':
-        specifier: ^24
+        specifier: 24.19.5
         version: 24.19.5
       esbuild:
-        specifier: ^0.27.0
+        specifier: 0.27.7
         version: 0.27.7
       prettier:
-        specifier: ^3.6.2
+        specifier: 3.10.3
         version: 3.10.3
       saxes:
-        specifier: ^6
+        specifier: 6.0.0
         version: 6.0.0
       tsx:
-        specifier: ^4.20.6
+        specifier: 4.23.16
         version: 4.23.16
       typescript:
-        specifier: ^5.9.3
+        specifier: 5.9.3
         version: 5.9.3
 
 packages:
