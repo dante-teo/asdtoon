@@ -58,6 +58,14 @@ test("only a declared hub position cut explains the jump", () => {
       );
     }
   }
+  const pair: [number, number] = [29, 30];
+  const findings = comparePosition("lead", actor, {
+    subject: "hub",
+    steps: [{ frames: pair, maximum: 10 }],
+  });
+  pair[0]++;
+  pair[1]++;
+  assert.deepEqual(findings, [record([29, 30], "motion_jump", 80, 10)]);
 });
 
 test("authored endpoint and displayed seam have independent limits", () => {
@@ -75,6 +83,13 @@ test("authored endpoint and displayed seam have independent limits", () => {
           maximumStep: 1,
         },
       });
+    if (x === 60) {
+      const at = (f: number) => actor.evaluate(frames(f)).points.hub.x;
+      // Seek directly to the reset before inspection can prepare the timeline.
+      const coldEndpoint = at(60);
+      assert.equal(coldEndpoint, at(0));
+      assert.equal(at(59) - at(0), 59);
+    }
     [0, 59, 60].forEach((f) => actor.inspect(frames(f)));
     const findings = report();
     const forward = JSON.stringify(findings);
@@ -97,19 +112,6 @@ test("authored endpoint and displayed seam have independent limits", () => {
             ],
     );
   }
-});
-
-test("findings snapshot mutable frame pairs", () => {
-  const actor = hub();
-  actor.at(frames(30)).pose({ x: 80 }, { duration: 0 });
-  const pair: [number, number] = [29, 30];
-  const findings = comparePosition("lead", actor, {
-    subject: "hub",
-    steps: [{ frames: pair, maximum: 10 }],
-  });
-  pair[0]++;
-  pair[1]++;
-  assert.deepEqual(findings, [record([29, 30], "motion_jump", 80, 10)]);
 });
 
 test("a missing endpoint socket does not suppress the displayed seam", () => {

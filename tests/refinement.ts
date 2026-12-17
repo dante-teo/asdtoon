@@ -254,6 +254,13 @@ test("invalid references, transforms, input weights and conflicts", () => {
     () => a.attach("x", { anchor: "unknown", art: "" }),
     /attachment/,
   )
+  a.at(0).override({ x: 4 })
+  assert.throws(
+    () => a.at(1).override({ x: 20, y: NaN }),
+    /Invalid override y/,
+  )
+  assert.equal(a.evaluate(2).pose.x, 4)
+  assert.equal(a.inspect(2).overrides.length, 1)
   const b = createCharacter({ ...humanoidRig(), views: { front: {} } })
   // @ts-expect-error invalid literal view
   assert.throws(() => b.at(0).turnTo("other"), /view/)
@@ -270,17 +277,6 @@ test("part replacements are local to an instance and view projection is stateles
   const track = new Timeline()
   track.procedural(0, () => ({ value: NaN }))
   assert.throws(() => track.at(0.1), /sampled channel/)
-})
-
-test("invalid multi-channel override leaves no partial edits", () => {
-  const actor = createCharacter({ bones: {} })
-  actor.at(0).override({ x: 4 })
-  assert.throws(
-    () => actor.at(1).override({ x: 20, y: NaN }),
-    /Invalid override y/,
-  )
-  assert.equal(actor.evaluate(2).pose.x, 4)
-  assert.equal(actor.inspect(2).overrides.length, 1)
 })
 
 test("explain samples the current pose once without evaluating artwork or swing history", () => {

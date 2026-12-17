@@ -4,39 +4,41 @@ import { transport } from "../docs/m5/transport.js";
 import { bind } from "../docs/m5/binding.js";
 import { Element, mount } from "../docs/m5/host.js";
 
-function fixture(loop?: number) {
+function manualClock() {
   let ms = 0;
   const queue = new Set<() => void>();
+  return {
+    queue,
+    now: () => ms,
+    request(fn: () => void) {
+      queue.add(fn);
+      return () => {
+        queue.delete(fn);
+      };
+    },
+    elapse(delta: number) {
+      ms += delta;
+    },
+    advance(delta: number) {
+      ms += delta;
+      for (const fn of [...queue]) if (queue.delete(fn)) fn();
+    },
+  };
+}
+function fixture(loop?: number) {
+  const clock = manualClock();
   const carrier = new Element("g", {});
   const binding = bind({ carrier }, [1, 0, 0, 1, 0, 0], []);
   const player = transport(
-    {
-      now: () => ms,
-      request(fn) {
-        queue.add(fn);
-        return () => {
-          queue.delete(fn);
-        };
-      },
-    },
+    clock,
     1,
     (time) => binding.apply({ time, world: [1, 0, 0, 1, time * 8, 0] }),
     loop,
   );
   return {
     player,
-    queue,
+    ...clock,
     carrier,
-    elapse(delta: number) {
-      ms += delta;
-    },
-    advance(delta: number) {
-      ms += delta;
-      for (const fn of [...queue]) {
-        queue.delete(fn);
-        fn();
-      }
-    },
     expect(x: number) {
       assert.equal(carrier.attrs.transform, `matrix(1 0 0 1 ${x} 0)`);
     },
@@ -47,15 +49,21 @@ test("pause, seek and terminate at accelerated endpoint", () => {
   a.player.play();
   a.advance(250);
   a.expect(2);
+  a.player.setRate(2);
+  a.expect(2);
+  for (const r of [0, -1, Infinity, NaN, Number.MAX_VALUE])
+    assert.throws(() => a.player.setRate(r), /rate/);
+  a.advance(125);
+  a.expect(4);
   a.player.pause();
   assert.equal(a.queue.size, 0);
   a.advance(500);
-  a.expect(2);
+  a.expect(4);
   a.player.seek(0.75);
   a.expect(6);
-  a.player.setRate(2);
+  a.player.setRate(4);
   a.player.play();
-  a.advance(125);
+  a.advance(62.5);
   a.expect(8);
   assert.equal(a.queue.size, 0);
 });
@@ -80,17 +88,6 @@ test("late one-shot delivery after restart crosses endpoint or loop periods", ()
     a.player.dispose();
     assert.equal(a.queue.size, 0);
   }
-});
-test("rate changes preserve position and reject unsupported values atomically", () => {
-  const a = fixture();
-  a.player.play();
-  a.advance(250);
-  a.player.setRate(2);
-  a.expect(2);
-  for (const r of [0, -1, Infinity, NaN, Number.MAX_VALUE])
-    assert.throws(() => a.player.setRate(r), /rate/);
-  a.advance(125);
-  a.expect(4);
 });
 test("half-open loop, independent seeks and unchanged writes", () => {
   const a = fixture(4),
@@ -199,8 +196,9 @@ test("stale request with shared cancel and duplicate frames do not present", () 
   assert.deepEqual(p.calls, [0, 0]);
 });
 
-for (const paused of [true, false])
-  test(`dispose (paused=${paused})`, () => {
+test("disposal restores only its own binding and releases requests", (t) => {
+  for (const paused of [true, false]) {
+    t.diagnostic(`disposing paused=${paused}`);
     const doc = new Element("svg", {});
     const a = mount(doc, "a", ""),
       b = mount(doc, "b", "");
@@ -208,19 +206,9 @@ for (const paused of [true, false])
     const matrix = [1, 0, 0, 1, 0, 0] as const;
     const binding = bind(a.targets, [...matrix], []);
     const other = bind(b.targets, [...matrix], []);
-    let ms = 0,
-      restores = 0;
-    const requests = new Set<() => void>(),
-      listeners = new Set<(v: boolean) => void>();
-    const clock = {
-      now: () => ms,
-      request(fn: () => void) {
-        requests.add(fn);
-        return () => {
-          requests.delete(fn);
-        };
-      },
-    };
+    let restores = 0;
+    const clock = manualClock(), requests = clock.queue;
+    const listeners = new Set<(v: boolean) => void>();
     const inputs = new Set<() => void>();
     const input = () => p.seek(1);
     const times: number[] = [];
@@ -263,12 +251,9 @@ for (const paused of [true, false])
     assert.equal(requests.size, 0);
     assert.deepEqual(times, [0.25, 0.25]);
     p.seek(0.5);
-    ms = 10000;
+    clock.elapse(10000);
     change(false);
-    ms += 250;
-    const tick = [...requests][0]!;
-    requests.delete(tick);
-    tick();
+    clock.advance(250);
     assert.deepEqual(times, [0.25, 0.25, 0.5, 0.75]);
     const stale = [...requests][0]!;
     const sibling = transport(clock, 2, (time) =>
@@ -291,9 +276,7 @@ for (const paused of [true, false])
     assert.ok(!Object.hasOwn(carrier.attrs, "transform"));
     assert.equal(spark.attrs.opacity, ".90");
     assert.deepEqual([...requests], [siblingTick]);
-    ms += 500;
-    requests.delete(siblingTick);
-    siblingTick();
+    clock.advance(500);
     assert.equal(b.targets.spark.attrs.opacity, "0.25");
     assert.equal(requests.size, 1);
     sibling.dispose();
@@ -302,7 +285,8 @@ for (const paused of [true, false])
       copy.verifyOwnership();
       assert.deepEqual(copy.snapshot(), copy.after);
     }
-  });
+  }
+});
 
 test("still display can opt in; registration can suspend before returning", () => {
   let notify!: (v: boolean) => void;
@@ -370,8 +354,8 @@ test("cleanup continues after cancellation throws", () => {
   assert.deepEqual(events, ["unsubscribe", "restore"]);
 });
 
-for (const fail of ["display", "subscribe"])
-  test(`rollback after ${fail} failure`, () => {
+test("initialization failures roll back completed stages", () => {
+  for (const fail of ["display", "subscribe"]) {
     const events: string[] = [];
     assert.throws(
       () =>
@@ -406,4 +390,5 @@ for (const fail of ["display", "subscribe"])
         ? ["write", "unsubscribe", "restore"]
         : ["write", "restore"],
     );
-  });
+  }
+});

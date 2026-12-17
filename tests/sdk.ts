@@ -89,6 +89,19 @@ test("two IK branches, transformed and mirrored, limits and singular poses", () 
     evaluate(r, {}, 0, [{ chain: "arm", target: { x: 5, y: 60 } }]).points.tip,
     { x: 5, y: 30 },
   )
+  r.bones.second.y = rig.bones.second.y
+  r.bones.tip.y = 40
+  for (const bend of [1, -1] as const) {
+    r.bones.second.limits = bend === 1 ? [0, 180] : [-180, 0]
+    const goal = { chain: "arm", target: { x: 5, y: 0 }, bend }
+    const folded = evaluate(r, {}, 0, [goal])
+    near(folded.points.tip, goal.target)
+    assert.equal(folded.pose["second.angle"], bend * 180)
+    assert.equal(
+      evaluate(r, {}, 0, [{ ...goal, weight: 0.5 }]).pose["second.angle"],
+      bend * 90,
+    )
+  }
 })
 test("world pins track the wrist and ankle during torso motion", () => {
   const a = createCharacter(humanoidRig({ arm: 65, leg: 87 }))
@@ -304,21 +317,6 @@ test("relative starts, repeated waits and inclusive ends land on exact frames", 
     )
     assert.equal(track.at(frames(6)).y, 10)
     assert.equal(track.at(frames(7)).y, undefined)
-  }
-})
-test("IK folds to either signed half turn within limits", () => {
-  const r = structuredClone(rig)
-  r.bones.tip.y = 40
-  for (const bend of [1, -1] as const) {
-    r.bones.second.limits = bend === 1 ? [0, 180] : [-180, 0]
-    const goal = { chain: "arm", target: { x: 5, y: 0 }, bend }
-    const folded = evaluate(r, {}, 0, [goal])
-    near(folded.points.tip, goal.target)
-    assert.equal(folded.pose["second.angle"], bend * 180)
-    assert.equal(
-      evaluate(r, {}, 0, [{ ...goal, weight: 0.5 }]).pose["second.angle"],
-      bend * 90,
-    )
   }
 })
 test("SVG scopes Unicode IDs and references without changing custom attributes", () => {

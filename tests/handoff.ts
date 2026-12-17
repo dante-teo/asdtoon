@@ -26,7 +26,7 @@ test("inspection grip does not alias either scene's setup", () => {
 });
 test("both sides agree on the affine frame and both grip sockets", () => {
   const h = handoff(), P = h.outgoing(3), Q = h.incoming(3);
-  for (const point of [origin, { x: 1, y: 0 }, { x: 0, y: 1 }]) {
+  for (const point of frame) {
     assert.ok(distance(apply(P, point), apply(Q, point)) <= 1e-6);
   }
   assert.ok(distance(apply(Q), h.A(3).points.grip) < 0.01);
@@ -57,16 +57,17 @@ test("one key at each seek, independent of traversal and released actor", () => 
     const h = handoff();
     for (const i of order) {
       assert.deepEqual(record(h, times[i]), expected[i]);
-      assert.deepEqual(record(handoff(), times[i]), expected[i]);
     }
   }
+  times.forEach((t, i) => assert.deepEqual(record(handoff(), t), expected[i], `cold @ ${t}s`));
   const carried = (h: typeof sequential) => {
     const key = renderedKey(h.scene.renderSVG(3.1));
+    const boundary = h.B(3).world.hand, moved = h.B(3.1).world.hand, outgoing = h.outgoing(3);
     for (const p of frame) {
       // Express each outgoing point in B's boundary hand frame, then move it with B.
-      const inHand = local(h.B(3).world.hand, apply(h.outgoing(3), p));
+      const inHand = local(boundary, apply(outgoing, p));
       assert.ok(
-        distance(apply(key, p), apply(h.B(3.1).world.hand, inHand)) <= 1e-6,
+        distance(apply(key, p), apply(moved, inHand)) <= 1e-6,
       );
     }
     return key;

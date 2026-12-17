@@ -71,11 +71,10 @@ test("finite geometry gates measurements and rendering independently of seek ord
     return result;
   };
   assert.deepEqual([0, 1].map(query), [1, 0].map(query).reverse());
-});
 
-test("propagated transform errors retain request context without assigning ownership", () => {
+  // A propagated error names the requested frame, not a presumed owner.
   const watcher = createCharacter({ bones: { head: {} } });
-  watcher.at(0).lookAt(fixture(1e200, 1e200, 0), { duration: 0 });
+  watcher.at(0).lookAt(bone, { duration: 0 });
   assert.deepEqual(checkGeometry("watcher", watcher, 3), [
     {
       actor: "watcher",

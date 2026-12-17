@@ -46,14 +46,11 @@ test("two lanterns preserve source art and resolve references document-wide", ()
   assert.throws(a.verifyOwnership, /a-ember.*found 2/);
 });
 
-test("invalid fragment prefix leaves the document untouched", () => {
+test("invalid prefixes and colliding IDs leave the document untouched", () => {
   const doc = new Element("svg", {});
   assert.throws(() => mount(doc, "lantern.v1", ""), /invalid mount prefix/);
-  assert.deepEqual(doc.children, []);
-});
+  assert.equal(doc.children.length, 0);
 
-test("a colliding placement ID rejects the mount before attachment", () => {
-  const doc = new Element("svg", {});
   const existing = new Element("g", { id: "a-carrier" });
   doc.children.push(existing);
   assert.throws(() => mount(doc, "a", ""), /duplicate id: a-carrier/);

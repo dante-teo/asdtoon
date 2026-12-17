@@ -30,15 +30,17 @@ test("interrupted composite morph uses current shape, independent channels and t
   assert.deepEqual(points(0.6), outline({ wide: 0.6 }))
   assert.ok(Math.abs(points(0.6 - 1e-8)[0].x - points(0.6 + 1e-8)[0].x) < 1e-5)
   assert.deepEqual(points(1.6), outline({ polygon: 1, wide: 0 }))
-  assert.equal(actor.evaluate(0.7).pose.feature0, 0.7)
-  assert.ok(actor.evaluate(0.7).pose.feature1 < 0.11)
+  const features = actor.evaluate(0.7).pose
+  assert.equal(features.feature0, 0.7)
+  assert.ok(features.feature1 < 0.11)
   const expected = scene.renderSVG(0.82)
   actor.at(0.75).override({ feature1: 0 }, { hold: 0.1, release: 0.05 })
   assert.notEqual(scene.renderSVG(0.82), expected)
   assert.equal(scene.renderSVG(0.91), contourFixture().scene.renderSVG(0.91))
-  const refs = [0.1, 0.6, 0.82, 1.5, 2].map((t) => scene.renderSVG(t))
+  const times = [0.1, 0.6, 0.82, 1.5, 2]
+  const refs = times.map((t) => scene.renderSVG(t))
   for (const i of [4, 0, 3, 1, 2])
-    assert.equal(scene.renderSVG([0.1, 0.6, 0.82, 1.5, 2][i]), refs[i])
+    assert.equal(scene.renderSVG(times[i]), refs[i])
   const t = new Timeline()
   t.keyframes([
     { at: 0, pose: { wide: 0 } },
