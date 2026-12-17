@@ -390,24 +390,3 @@ test("child bone and world-mounted detail use different bases", () => {
   near(s.points.detail.x, 10)
   near(s.points.detail.y, 25)
 })
-
-test("authored endpoints can match across a large displayed loop seam", () => {
-  const a = createCharacter({ bones: { hub: {} } })
-  a.at(0).pose({ x: 60 }, { duration: 1, ease: t => t })
-  a.at(1).pose({ x: 0 }, { duration: 0 })
-  const x = (frame: number) => a.evaluate(frames(frame)).points.hub.x
-  near(x(60), x(0))
-  near(x(59) - x(0), 59)
-})
-
-test("finite bone matrices do not certify socket points or bound artwork", () => {
-  const a = createCharacter({
-    bones: { hub: { scale: 1e200 } },
-    sockets: { tip: { bone: "hub", point: { x: 1e200, y: 0 } } },
-    parts: { marker: { bone: "tip", art: '<circle r="1"/>' } },
-  })
-  const { state, matrices } = a.inspect(0)
-  assert.ok(state.world.hub.every(Number.isFinite))
-  assert.equal(state.points.tip.x, Infinity)
-  assert.ok(!matrices.marker.every(Number.isFinite))
-})

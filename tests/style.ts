@@ -20,14 +20,15 @@ test("scheduled breath retains phase across cold and shuffled seeks", () => {
   const a = samples(2),
     b = samples(2),
     c = samples(4);
-  assert.notEqual(a(0), c(0));
   const forward = Array.from({ length: 241 }, (_, f) => a(f));
   for (let i = 0; i < forward.length; i++) {
     const f = (i * 37) % forward.length;
-    assert.equal(b(f), forward[f]);
+    const same = b(f), different = c(f);
+    assert.equal(same, forward[f], `seed 2 @ frame ${f}`);
+    if (f === 0) assert.notEqual(same, different);
     for (const [seed, value] of [
-      [2, b(f)],
-      [4, c(f)],
+      [2, same],
+      [4, different],
     ])
       close(value, 0.25 * Math.sin(2 * Math.PI * (f / 120 + seed / 16)));
   }

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Timeline, createCharacter } from "asdtoon";
+import { Timeline } from "asdtoon";
+import { channels, kinds } from "../examples/celebrate.js";
+import { score, replay } from "../examples/intention-replay.js";
 
 test("same-time replacement samples from its predecessor", () => {
   for (const intensity of [undefined, 0.5]) {
@@ -10,45 +12,6 @@ test("same-time replacement samples from its predecessor", () => {
     assert.equal(track.at(0).x, intensity === undefined ? 20 : 15);
   }
 });
-
-test("consumer phase recipe distinguishes starts, repeats across seeks", () => {
-  const instance = (seed: number) => (frame: number) =>
-    Math.sin(2 * Math.PI * (frame / 60 + (seed % 16) / 16));
-  const a = instance(2),
-    b = instance(2);
-  for (const frame of [0, 15, 60, 7]) assert.equal(a(frame), b(frame));
-  assert.ok(Math.abs(a(0) - instance(4)(0)) > 0.25);
-});
-
-test("consumer beat cutoff preserves the earlier turn but cancels its delayed successor", () => {
-  const compile = (cutoff: number) => {
-    const actor = createCharacter({
-      bones: {},
-      parts: {},
-      views: { work: {}, done: {} },
-    });
-    for (const [offset, view] of [
-      [0, "work"],
-      [30, "done"],
-    ] as const) {
-      const frame = 30 + offset;
-      if (frame < cutoff) actor.turn(frame / 60, view);
-    }
-    return actor;
-  };
-  const interrupted = compile(45),
-    complete = compile(Infinity);
-  for (const frame of [75, 30, 59, 60, 29]) {
-    assert.equal(interrupted.view(frame / 60), frame < 30 ? undefined : "work");
-    assert.equal(
-      complete.view(frame / 60),
-      frame >= 60 ? "done" : interrupted.view(frame / 60),
-    );
-  }
-});
-
-import { channels, kinds } from "../examples/celebrate.js";
-import { score, replay } from "../examples/intention-replay.js";
 
 test("version 1 rejects a second switch during entry", () => {
   const log = score();
@@ -71,12 +34,21 @@ for (const kind of kinds)
   test(`interruptible score: ${kind}`, () => {
     const log = score(),
       copy = (): typeof log => JSON.parse(JSON.stringify(log));
+    log.entries.find((entry) => entry.kind === "work")!.frame = 30;
     const actor = replay(kind, log),
       shuffled = copy();
     shuffled.entries.reverse();
     const warm = replay(kind, shuffled);
+    // Share evaluated poses across channel assertions, never across instances.
+    const samples = new WeakMap<typeof actor, Map<number, ReturnType<typeof actor.evaluate>["pose"]>>();
+    const pose = (a: typeof actor, frame: number) => {
+      let frames = samples.get(a);
+      if (!frames) samples.set(a, frames = new Map());
+      if (!frames.has(frame)) frames.set(frame, a.evaluate(frame / 60).pose);
+      return frames.get(frame)!;
+    };
     const rows = (a: typeof actor, frame: number) => [
-      ...Object.entries(a.evaluate(frame / 60).pose).map(
+      ...Object.entries(pose(a, frame)).map(
         ([subject, value]) => ({ actor: kind, subject, frame, value }),
       ),
       { actor: kind, frame, subject: "view", value: a.view(frame / 60) },
@@ -85,8 +57,8 @@ for (const kind of kinds)
     const expected = new Map(frames.map((f) => [f, rows(actor, f)]));
     for (const [i] of frames.entries()) {
       const f = frames[(i * 5) % frames.length];
-      assert.deepEqual(rows(warm, f), expected.get(f));
-      assert.deepEqual(rows(replay(kind, copy()), f), expected.get(f));
+      assert.deepEqual(rows(warm, f), expected.get(f), `${kind}@${f}`);
+      assert.deepEqual(rows(replay(kind, copy()), f), expected.get(f), `${kind}@${f}`);
     }
     const without = (kindToDrop: string) => ({
       ...log,
@@ -94,6 +66,10 @@ for (const kind of kinds)
     });
     const full = replay(kind, without("cancel")),
       ref = replay(kind, { ...log, entries: [] });
+    for (const instance of [actor, full]) {
+      assert.equal(instance.view(29 / 60), undefined, `${kind}: before work`);
+      assert.equal(instance.view(30 / 60), "work", `${kind}: work starts`);
+    }
     for (const f of [59, 60, 96]) {
       assert.equal(actor.view(f / 60), "work");
       assert.equal(full.view(f / 60), f < 60 ? "work" : "focus");
@@ -105,7 +81,7 @@ for (const kind of kinds)
       peak = channels[kind](1, 1);
     for (const [k, v] of Object.entries(peak)) {
       const val = (a: typeof actor, f: number) =>
-        a.evaluate(f / 60).pose[k] ?? 0;
+        pose(a, f)[k] ?? 0;
       const near = (a: number, b: number) =>
         assert.ok(Math.abs(a - b) < 1e-8, `${kind}:${k} ${a} != ${b}`);
       near(val(actor, 45) - val(ref, 45), v / 2);
@@ -134,10 +110,10 @@ for (const kind of kinds)
       }
     }
     for (const f of [96, 109])
-      assert.deepEqual(actor.evaluate(f / 60).pose, ref.evaluate(f / 60).pose);
+      assert.deepEqual(pose(actor, f), pose(ref, f));
     assert.notEqual(
-      ref.evaluate(96 / 60).pose["body.y"],
-      ref.evaluate(109 / 60).pose["body.y"],
+      pose(ref, 96)["body.y"],
+      pose(ref, 109)["body.y"],
     );
     assert.deepEqual(
       actor.inspect(96 / 60).overrides.map((o) => o.layer),

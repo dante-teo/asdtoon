@@ -11,7 +11,7 @@ for (const design of ["tail", "needle"] as const)
       const record = (f: ReturnType<typeof make>, t: number) => [
         f.at(t),
         f.scene.renderSVG(t),
-      ];
+      ] as const;
       const base = make(24),
         expected = times.map((t) => record(base, t));
       for (const fps of [24, 60]) {
@@ -20,11 +20,11 @@ for (const design of ["tail", "needle"] as const)
           for (const instance of [f, make(fps)])
             assert.deepEqual(
               [instance.at(times[i]), instance.scene.renderSVG(frames(times[i] * fps))],
-              expected[i],
+              expected[i], `${design}/${recipe} @ ${times[i]}s (${fps} fps)`,
             );
       }
       assert.deepEqual(
-        times.map((t) => base.at(t).score.contact),
+        expected.map(([state]) => state.score.contact),
         [
           "A",
           "A",
@@ -39,6 +39,13 @@ for (const design of ["tail", "needle"] as const)
           "complete",
         ],
       );
+      for (const [time, prior, current] of [
+        [1, "A", "lifted"], [1.5, "lifted", "B"], [2.5, "B", "complete"],
+      ] as const) {
+        assert.equal(base.at(time - 1e-6).score.contact, prior, `${design}/${recipe} before ${time}s`);
+        assert.equal(base.at(time + 1e-6).score.contact, current, `${design}/${recipe} after ${time}s`);
+      }
+      const settling = [expected[times.indexOf(5)][0], base.at(5.25), base.at(6), expected[times.indexOf(8)][0]];
       ps.forEach((p, i) => {
         const get = (t: number) => base.at(t).channels[i],
           b = 1.5 + p.delay,
@@ -68,14 +75,16 @@ for (const design of ["tail", "needle"] as const)
           for (const t of [1, onset - e, onset])
             assert.deepEqual(get(t), { angle: 0, velocity: 0 });
           const t = onset + p.duration / 4;
-          assert.ok(Math.abs(get(t).angle - p.gain * 5 / 32) < 1e-10);
-          assert.ok(Math.abs(get(t).velocity - p.gain * 9 / (8 * p.duration)) < 1e-10);
-          assert.notEqual(get(t).angle, secondary(design, "analytical").at(t).channels[i].angle);
+          const sample = get(t);
+          assert.ok(Math.abs(sample.angle - p.gain * 5 / 32) < 1e-10);
+          assert.ok(Math.abs(sample.velocity - p.gain * 9 / (8 * p.duration)) < 1e-10);
+          assert.notEqual(sample.angle, secondary(design, "analytical").at(t).channels[i].angle);
         }
         // Stationary hold: within .01 degree and .05 degree/s after 5 seconds.
-        for (const t of [5, 5.25, 6, 8]) {
-          assert.ok(Math.abs(get(t).angle + p.gain) < 0.01);
-          assert.ok(Math.abs(get(t).velocity) < 0.05);
+        for (const state of settling) {
+          const sample = state.channels[i];
+          assert.ok(Math.abs(sample.angle + p.gain) < 0.01);
+          assert.ok(Math.abs(sample.velocity) < 0.05);
         }
         const tuned = secondary(
           design,
@@ -113,14 +122,4 @@ test("invalid secondary configuration fails at construction", () => {
     ["analytical", "decay", -1], ["phase", "delay", -1], ["phase", "gain", Infinity],
   ] as const)
     assert.throws(() => secondary("needle", recipe, [{ ...designs.needle[0], [field]: value }]), new RegExp(field));
-});
-
-test("subframe contact reads switch at the score boundary", () => {
-  const fixture = secondary("tail", "analytical");
-  for (const [time, prior, current] of [
-    [1, "A", "lifted"], [1.5, "lifted", "B"], [2.5, "B", "complete"],
-  ] as const) {
-    assert.deepEqual([-1e-6, 0, 1e-6].map(dt => fixture.at(time + dt).score.contact),
-      [prior, current, current]);
-  }
 });

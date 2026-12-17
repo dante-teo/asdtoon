@@ -48,10 +48,10 @@ test("headless binding probe: shared samples, local times and fragment reference
     );
   });
   const doc = new Element("svg", {});
-  function instance(name: string, p: Matrix, opacity?: string) {
+  function instance(name: string, p: Matrix, opacity?: string, bindingParent = p) {
     const copy = mount(doc, name, `matrix(${p.join(" ")})`);
     if (opacity !== undefined) copy.targets.spark.set("opacity", opacity);
-    return { ...copy, ...bind(copy.targets, p, samples) };
+    return { ...copy, ...bind(copy.targets, bindingParent, samples) };
   }
   const a = instance("a", transform(12, 20, 30)),
     b = instance("b", [1e-7, 0, 0, 1e-7, 50, 8], "0.25");
@@ -98,10 +98,9 @@ test("headless binding probe: shared samples, local times and fragment reference
   // establish correct placement when the parent is applied a second time.
   const parent = transform(12, 20, 30);
   const good = instance("good", parent);
-  const bad = mount(doc, "bad", good.parent.attrs.transform);
-  const wrong = bind(bad.targets, transform(), samples);
+  const bad = instance("bad", parent, undefined, transform());
   good.seek(2);
-  wrong.seek(2);
+  bad.seek(2);
   for (const key of ["carrier", "spark"] as const)
     assert.equal(bad.targets[key].writes, good.targets[key].writes);
   assert.throws(() =>

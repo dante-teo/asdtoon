@@ -88,14 +88,13 @@ test("customizing an orb pivot leaves other actors unchanged", () => {
   );
 });
 test("invalid intensity does not schedule a reaction", () => {
+  const a = instance("orb"), before = a.inspect(1.3);
   for (const intensity of [NaN, Infinity, -Infinity]) {
-    const a = instance("orb");
-    const before = a.inspect(1.3);
     assert.throws(
       () => a.at(1).perform("celebrate", { ...options, intensity }),
       /finite/,
     );
-    assert.deepEqual(a.inspect(1.3), before);
+    assert.deepEqual(a.inspect(1.3), before, `intensity ${intensity}`);
   }
 });
 test("sheet is current and laid out by design then phase", () => {

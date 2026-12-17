@@ -16,7 +16,8 @@ function record(f: ReturnType<typeof spatialScene>, t: number) {
   assert.ok(placement);
   const [x, y, angle] = placement.slice(1).map(Number),
     r = (angle * Math.PI) / 180;
-  for (const actor of [h, f.observer.inspect(t)])
+  const observer = f.observer.inspect(t);
+  for (const actor of [h, observer])
     assert.deepEqual(actor.looks[0].target, { x, y });
   const grip = h.state.points.grip;
   if (t <= 2.5)
@@ -24,10 +25,10 @@ function record(f: ReturnType<typeof spatialScene>, t: number) {
       Math.hypot(grip.x - x - 4 * Math.cos(r), grip.y - y - 4 * Math.sin(r)) <
         0.01,
     );
-  return { svg, grip, swing: h.matrices.ribbon, x, y, angle };
+  return { goals: h.goals, headY: observer.state.pose["head.y"], svg, grip, swing: h.matrices.ribbon, x, y, angle };
 }
 
-test("two independent prefixes, contact boundaries and seekable constraints", () => {
+test("spatial sheet CLI matches seekable contacts, prefixes and constraints", async () => {
   const f = spatialScene(),
     reused = spatialScene(),
     expected = times.map((t) => record(f, t));
@@ -47,6 +48,9 @@ test("two independent prefixes, contact boundaries and seekable constraints", ()
     "complete",
   ];
   const page = sheet();
+  const { stdout: svg } = await runExample("spatial-sheet");
+  assert.equal(svg, page + "\n");
+  assert.equal(svg.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
   times.forEach((t, i) => {
     assert.equal(f.score(t).contact, phases[i]);
     assert.ok(page.includes(`${t.toFixed(4)} s: ${phases[i]}`));
@@ -95,11 +99,9 @@ test("editing one endpoint updates ink, pencil, gaze and solved grip", () => {
 test("cold completion seeks hold the pencil and ink while the actors release and react", () => {
   for (const t of [2.65, 4]) {
     const f = spatialScene();
-    const { svg, x, y, angle } = record(f, t);
+    const { svg, x, y, angle, goals, headY } = record(f, t);
     assert.deepEqual([x, y, angle], [30, 25, 90]);
     assert.ok(svg.includes('d="M0 0L20 0 M30 10L30 25"'));
-    const { goals } = f.hand.inspect(t);
-    const headY = f.observer.inspect(t).state.pose["head.y"];
     if (t === 2.65) {
       assert.ok(Math.abs(goals[0].weight - 0.5) < 1e-9);
       assert.ok(headY < 18);
@@ -122,12 +124,6 @@ function runExample(name: string) {
     { cwd: root, encoding: "utf8", timeout: 60_000, killSignal: "SIGKILL" },
   );
 }
-
-test("documented sheet command emits padded SVG cells", async () => {
-  const { stdout: svg } = await runExample("spatial-sheet");
-  assert.equal(svg, sheet() + "\n");
-  assert.equal(svg.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
-});
 
 test("failed sheet invocation identifies the command and loader error", async () => {
   await assert.rejects(runExample("nonexistent-sheet"), (err: Error) => {
