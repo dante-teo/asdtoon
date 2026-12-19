@@ -9,7 +9,7 @@ import {
   type Surface,
   type Art,
 } from "./art.js"
-import { circle, ellipse } from "./shapes.js"
+import { circle, ellipse, group } from "./shapes.js"
 import { transform, type Chain } from "./rig.js"
 
 export interface Cover {
@@ -121,13 +121,7 @@ export function articulated({
     parts[name] = {
       region,
       z: b.z ?? z + 2,
-      art: (s) => {
-        let svg = draw(skin, s)
-        if (cloth) svg += draw(cloth.surface, s)
-        if (front) svg += draw(front, s)
-        if (cloth?.cuff) svg += draw(cloth.cuff, s)
-        return svg
-      },
+      art: group(skin, cloth?.surface ?? "", front ?? "", cloth?.cuff ?? ""),
     }
   }
   const body: Part = { art: silhouette(outline, ...roots), region, z }

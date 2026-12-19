@@ -22,7 +22,6 @@ import {
   type State,
   type Rig,
   type Point,
-  type Goal,
 } from "./rig.js"
 
 export interface View {
@@ -57,6 +56,11 @@ export interface Design extends Rig {
 }
 export type Side = "L" | "R"
 export type Target = Point | Character | ((time: number) => Point)
+function checkChain(design: Design, name?: string) {
+  if (name !== undefined && !Object.hasOwn(design.chains ?? {}, name))
+    throw Error("Unknown chain " + name)
+}
+
 function gazeOrigin(design: Design, s: State) {
   const origin =
     design.gaze?.origin ??
@@ -75,6 +79,10 @@ type AnchorName<D extends Design> = Extract<
   keyof D["bones"] | keyof NonNullable<D["sockets"]>,
   string
 >
+const transforms = new Set([
+  "tilt", "mirror", "scale", "scaleX", "scaleY", "x", "y", "angle",
+])
+
 export class Character<D extends Design = Design> {
   readonly track: Timeline
   readonly parts: Record<string, Part>
@@ -206,22 +214,15 @@ export class Character<D extends Design = Design> {
     bend?: 1 | -1,
     through = Infinity,
   ) {
-    if (name !== undefined && !Object.hasOwn(this.design.chains ?? {}, name))
-      throw Error("Unknown chain " + name)
-    if (!Number.isFinite(o.intensity ?? 1))
+    checkChain(this.design, name)
+    const intensity = o.intensity ?? 1
+    if (!Number.isFinite(intensity))
       throw Error("Invalid constraint intensity")
     const env = new Envelope(t, this.track.fps, {
       ...o,
       duration: o.duration ?? (name === undefined ? 0.18 : 0.3),
     })
-    this.constraints.push({
-      name,
-      target,
-      bend,
-      env,
-      intensity: o.intensity ?? 1,
-      through,
-    })
+    this.constraints.push({ name, target, bend, env, intensity, through })
     this.constraints.sort(order)
   }
   release(
@@ -229,8 +230,7 @@ export class Character<D extends Design = Design> {
     name: string | undefined,
     o: Pick<Constraint, "duration" | "layer">,
   ) {
-    if (name !== undefined && !Object.hasOwn(this.design.chains ?? {}, name))
-      throw Error("Unknown chain " + name)
+    checkChain(this.design, name)
     for (const c of this.constraints)
       if (c.name === name && (o.layer === undefined || c.env.layer === o.layer))
         c.env.release(t, o.duration ?? 0.3)
@@ -296,15 +296,9 @@ export class Character<D extends Design = Design> {
   private solve(time: number, pose: Pose) {
     const rig = this.rig(time)
     const active = this.constraints.length ? this.active(time) : []
-    const goals: Goal[] = []
-    for (const c of active)
-      if (c.name !== undefined)
-        goals.push({
-          chain: c.name,
-          target: c.target,
-          bend: c.bend,
-          weight: c.weight,
-        })
+    const goals = active.flatMap(({ name, target, bend, weight }) =>
+      name === undefined ? [] : [{ chain: name, target, bend, weight }],
+    )
     const result = evaluate(rig, pose, time, goals)
     for (const { name, target, weight } of active) {
       if (name !== undefined) continue
@@ -340,18 +334,7 @@ export class Character<D extends Design = Design> {
         const k = (this.design.gaze?.bone ?? "head") + ".angle"
         if (k in values) values[k] += values.tilt - old
       }
-      if (
-        key === "tilt" ||
-        key === "mirror" ||
-        key === "scale" ||
-        key === "scaleX" ||
-        key === "scaleY" ||
-        key === "x" ||
-        key === "y" ||
-        key === "angle" ||
-        key.includes(".")
-      )
-        dirty = true
+      if (transforms.has(key) || key.includes(".")) dirty = true
     }
 
     const state = dirty
