@@ -2,10 +2,13 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { trimmed } from "./fixtures/art.js"
 import {
+  Character,
   createCharacter,
   createScene,
   humanoidRig,
   shirt,
+  silhouette,
+  skinPath,
   rect,
   Timeline,
   draw,
@@ -323,4 +326,54 @@ test("indexed wide poses sample each source clip once per query", () => {
   calls = 0
   assert.deepEqual(track.at(16), pose)
   assert.equal(calls, 1)
+})
+
+test("silhouettes paint contours before interiors without resampling shapes", () => {
+  const rest = createCharacter({ bones: { root: {} } }).evaluate(0)
+  const vertex = { x: 2, y: 3, weights: { root: 1 } }
+  const path = skinPath(rest, [["M", vertex], ["L", vertex], ["Z"]])
+  let calls = 0
+  const art = silhouette(
+    { color: "black", width: 2 },
+    { fill: "red", shape: () => String(++calls), contour: path },
+    { fill: "blue", shape: () => String(++calls) },
+  )
+  assert.equal(draw(art, rest),
+    '<g fill="none" stroke="black" stroke-width="4"><path d="M2 3 L2 3 Z"/></g>' +
+    '<g fill="black" stroke="black" stroke-width="4">2</g>' +
+    '<g fill="red" stroke="none" stroke-width="0">1</g>' +
+    '<g fill="blue" stroke="none" stroke-width="0">2</g>')
+  assert.equal(calls, 2)
+})
+
+test("named expressions reset preset channels and preserve custom channels", () => {
+  const actor = createCharacter({ bones: { root: {} } })
+  actor.at(0).expression({ wide: 1, blush: 1, slope: 1, custom: 2 }, now)
+  actor.at(1).expression("happy", now)
+  const { wide, blush, slope, smile, custom } = actor.evaluate(1).pose
+  assert.deepEqual([wide, blush, slope, smile, custom], [0, 0, 0, 1, 2])
+})
+
+test("temporary clips include both endpoints in playback and inspection", () => {
+  const track = new Timeline(60, { x: 1 })
+  track.procedural(1, () => ({ x: 2 }), { duration: 1 })
+  for (const time of [0, 1, 2, 3]) {
+    const active = time === 1 || time === 2
+    assert.equal(track.at(time).x, active ? 3 : 1)
+    assert.equal(track.active(time).length, active ? 1 : 0)
+  }
+})
+
+test("subclass methods cannot intercept chain validation", () => {
+  class Actor extends Character {
+    checkChain() {
+      assert.fail("unexpected call to Actor.checkChain")
+    }
+  }
+  const actor = new Actor({ bones: {} })
+  assert.throws(
+    () => actor.constrain(0, { x: 0, y: 0 }, {}, "missing"),
+    /Unknown chain missing/,
+  )
+  assert.throws(() => actor.release(0, "missing", {}), /Unknown chain missing/)
 })

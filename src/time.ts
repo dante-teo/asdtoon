@@ -82,8 +82,24 @@ type Clip = {
   from: Pose
   keys?: string[]
 }
+function applies(c: Clip, t: number) {
+  return t >= c.start && (c.hold || t <= c.end)
+}
 function applyClip(p: Pose, mode: Clip["mode"], values: Pose) {
   for (const k in values) p[k] = (mode === "add" ? (p[k] ?? 0) : 0) + values[k]
+}
+
+// One cache per query, shared by channels or attachments within that query.
+export function memoize<K, V extends object>(sample: (key: K) => V) {
+  let cache: Map<K, V> | undefined
+  return (key: K) => {
+    cache ??= new Map()
+    const value = cache.get(key)
+    if (value) return value
+    const result = sample(key)
+    cache.set(key, result)
+    return result
+  }
 }
 
 // Inspection needs every contributor, even those masked by a held replacement.
@@ -177,21 +193,13 @@ export class Timeline {
   }
   // Indexed channels can share a wide clip. Keep samples local to this time.
   private indexedValues(t: number) {
-    const samples = new Map<Clip, Pose>()
-    return (clip: Clip) => {
-      let values = samples.get(clip)
-      if (!values) {
-        values = this.value(clip, t)
-        samples.set(clip, values)
-      }
-      return values
-    }
+    return memoize((clip: Clip) => this.value(clip, t))
   }
   private read(t: number, end: number) {
     const p = { ...this.initial }
     for (let i = 0; i < end; i++) {
       const c = this.clips[i]
-      if (t < c.start || (!c.hold && t > c.end)) continue
+      if (!applies(c, t)) continue
       applyClip(p, c.mode, this.value(c, t))
     }
     return p
@@ -199,57 +207,38 @@ export class Timeline {
   active(time: Time) {
     this.prepare()
     const t = seconds(time, this.fps)
-    return this.clips.flatMap((c) =>
-      t < c.start || (!c.hold && t > c.end)
-        ? []
-        : [
-            {
-              start: c.start,
-              end: c.end,
-              mode: c.mode,
-              layer: c.layer,
-              values: this.value(c, t),
-            },
-          ],
-    )
+    return this.clips.flatMap((c) => {
+      if (!applies(c, t)) return []
+      const { start, end, mode, layer } = c
+      return [{ start, end, mode, layer, values: this.value(c, t) }]
+    })
   }
   private prepare() {
-    if (this.dirty) {
-      this.clips.sort((a, b) => a.layer - b.layer || a.start - b.start)
-      // A held replacement permanently masks the previous value on its key.
-      // Only this case admits a per-channel binary search.
-      this.index =
-        this.clips.length >= 16 &&
-        this.clips.every(
-          (c) =>
-            c.hold &&
-            c.keys &&
-            c.mode === "replace" &&
-            c.layer === this.clips[0].layer,
-        )
-          ? new Map()
-          : undefined
-      this.clips.forEach((c, i) => {
-        if (this.index) {
-          const values = this.indexedValues(c.start)
-          for (const k of c.keys!) {
-            const list = this.index.get(k) ?? [],
-              last = list.at(-1)
-            c.from[k] = last
-              ? values(last)[k]
-              : (this.initial[k] ?? 0)
-            list.push(c)
-            this.index.set(k, list)
-          }
-          return
-        }
-        if (c.keys && c.mode === "replace") {
-          const pre = this.read(c.start, i)
-          for (const k of c.keys) c.from[k] = pre[k] ?? 0
-        }
-      })
-      this.dirty = false
-    }
+    if (!this.dirty) return
+    this.clips.sort((a, b) => a.layer - b.layer || a.start - b.start)
+    // Only held replacements on one layer permanently mask earlier values.
+    const layer = this.clips[0]?.layer
+    const indexable = this.clips.length >= 16 && this.clips.every(
+      (c) => c.hold && c.keys && c.mode === "replace" && c.layer === layer,
+    )
+    this.index = indexable ? new Map() : undefined
+    this.clips.forEach((c, i) => {
+      if (!c.keys || c.mode !== "replace") return
+      if (!this.index) {
+        const pre = this.read(c.start, i)
+        for (const k of c.keys) c.from[k] = pre[k] ?? 0
+        return
+      }
+      const values = this.indexedValues(c.start)
+      for (const k of c.keys) {
+        const list = this.index.get(k) ?? []
+        const last = list.at(-1)
+        c.from[k] = last ? values(last)[k] : (this.initial[k] ?? 0)
+        list.push(c)
+        this.index.set(k, list)
+      }
+    })
+    this.dirty = false
   }
   at(time: Time) {
     this.prepare()

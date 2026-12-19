@@ -95,21 +95,13 @@ export class Scene {
         return scopeIds(art, idPrefix + "asd" + i + "_")
       })
       .join("")
+    const backdrop = background
+      ? `<rect width="100%" height="100%" fill="${background}"/>`
+      : ""
     return (
-      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' +
-      size.width +
-      '" height="' +
-      size.height +
-      '" viewBox="0 0 ' +
-      width +
-      " " +
-      height +
-      '" stroke-linejoin="round" stroke-linecap="round">' +
-      (background
-        ? '<rect width="100%" height="100%" fill="' + background + '"/>'
-        : "") +
-      content +
-      "</svg>"
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+      `width="${size.width}" height="${size.height}" viewBox="0 0 ${width} ${height}" ` +
+      `stroke-linejoin="round" stroke-linecap="round">${backdrop}${content}</svg>`
     )
   }
 }

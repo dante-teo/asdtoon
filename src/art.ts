@@ -38,33 +38,23 @@ export function silhouette(outline: Outline, ...pieces: Surface[]): Art {
   if (!Number.isFinite(outline.width) || outline.width < 0)
     throw Error("Invalid outline width")
   return (s) => {
-    const layers = pieces.map(({ shape, contour, bone, fill }) => {
+    let borders = "", interiors = ""
+    for (const { shape, contour, bone, fill } of pieces) {
       const svg = draw(shape, s),
         m = bone ? s.world[bone] : undefined
       if (bone && !m) throw Error("Unknown surface bone " + bone)
       const width =
         (2 * outline.width * scale(s)) / (m ? Math.hypot(m[0], m[1]) || 1 : 1)
       const paint = (color: string, stroke: string, w: number) => {
-        const g =
-          '<g fill="' +
-          color +
-          '" stroke="' +
-          stroke +
-          '" stroke-width="' +
-          w +
-          '">' +
-          (w && contour ? draw(contour, s) : svg) +
-          "</g>"
+        const body = w && contour ? draw(contour, s) : svg
+        const g = `<g fill="${color}" stroke="${stroke}" stroke-width="${w}">${body}</g>`
         return m ? placed(m, g) : g
       }
-      return [
-        width
-          ? paint(contour ? "none" : outline.color, outline.color, width)
-          : "",
-        paint(fill, "none", 0),
-      ]
-    })
-    return layers.map((l) => l[0]).join("") + layers.map((l) => l[1]).join("")
+      if (width)
+        borders += paint(contour ? "none" : outline.color, outline.color, width)
+      interiors += paint(fill, "none", 0)
+    }
+    return borders + interiors
   }
 }
 export interface Limb {
@@ -80,15 +70,8 @@ export interface Limb {
 // External tangents of adjacent discs form a tapered capsule. A contained
 // disc contributes no tangent, including when joints coincide.
 export function segments(o: Limb): Surface[] {
-  const nodes = [
-    o.from,
-    ...(o.through === undefined
-      ? []
-      : Array.isArray(o.through)
-        ? o.through
-        : [o.through]),
-    o.to,
-  ]
+  const { through = [] } = o
+  const nodes = [o.from, ...(Array.isArray(through) ? through : [through]), o.to]
   const w = o.width,
     widths = typeof w === "number" ? nodes.map(() => w) : w
   if (
@@ -169,25 +152,14 @@ export function bindVertex(rest: State, v: Vertex): (s: State) => Point {
   }
 }
 export function skinPath(rest: State, commands: readonly PathCommand[]): Art {
-  const path = commands.map(([op, ...vertices]) => ({
-    op,
-    points: vertices.map((v) => bindVertex(rest, v)),
-  }))
-  return (s) =>
-    '<path d="' +
-    path
-      .map(
-        ({ op, points }) =>
-          op +
-          points
-            .map((fn) => {
-              const p = fn(s)
-              return p.x + " " + p.y
-            })
-            .join(" "),
-      )
-      .join(" ") +
-    '"/>'
+  const path = commands.map(([op, ...vertices]) => {
+    const points = vertices.map((v) => bindVertex(rest, v))
+    return (s: State) => op + points.map((point) => {
+      const { x, y } = point(s)
+      return `${x} ${y}`
+    }).join(" ")
+  })
+  return (s) => `<path d="${path.map((command) => command(s)).join(" ")}"/>`
 }
 /** Clip two fragments in the same coordinate system. Use a unique id per actor. */
 export function clipped(id: string, boundary: Art, art: Art): Art {

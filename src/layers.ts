@@ -7,7 +7,7 @@ import {
   type Rig,
   type State,
 } from "./rig.js"
-import { clamp } from "./time.js"
+import { clamp, memoize } from "./time.js"
 
 export interface Part {
   bone?: string
@@ -140,16 +140,7 @@ export function resolveLayers(
   wardrobe: ReadonlyMap<string, Outfit>,
   evaluate: (time: number) => State,
 ) {
-  let history: Map<number, State> | undefined
-  const sample = (t: number) => {
-    history ??= new Map()
-    let past = history.get(t)
-    if (!past) {
-      past = evaluate(t)
-      history.set(t, past)
-    }
-    return past
-  }
+  const sample = memoize(evaluate)
   const parts = visibleParts(base, view, wardrobe)
   const layers = []
   for (const name of Object.keys(parts)) {
@@ -158,14 +149,8 @@ export function resolveLayers(
     const z = typeof part.z === "function" ? part.z(state) : (part.z ?? 0)
     if (!Number.isFinite(z)) throw Error("Invalid depth for " + name)
     const matrix = partMatrix(part, name, state, sockets, sample)
-    layers.push({
-      matrix,
-      name,
-      art: part.art,
-      bone: part.bone,
-      attachment: part.attachment,
-      z,
-    })
+    const { art, bone, attachment } = part
+    layers.push({ matrix, name, art, bone, attachment, z })
   }
   return layers.sort((a, b) => a.z - b.z)
 }

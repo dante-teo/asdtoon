@@ -29,17 +29,10 @@ export const expressions = {
   tired: { squint: 0.68, brow: 4, smile: -0.2 },
   deadpan: { squint: 0.53, brow: 2 },
 }
-const neutral = {
-  smile: 0,
-  brow: 0,
-  squint: 0,
-  slope: 0,
-  asym: 0,
-  tilt: 0,
-  open: 0,
-  wide: 0,
-  blush: 0,
-}
+// Reset every channel used by a named expression, in preset order.
+const neutral: Pose = Object.fromEntries(
+  Object.values(expressions).flatMap((pose) => Object.keys(pose).map((k) => [k, 0] as const)),
+)
 export class Direction<D extends Design = Design> {
   constructor(
     readonly actor: Character<D>,
