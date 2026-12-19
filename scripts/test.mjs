@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 import { constants } from "node:os";
 import { spawn } from "node:child_process";
 
+import { fastTests, integrationTests } from "./test-files.mjs";
+
 const workers = process.env.TEST_CONCURRENCY ?? "2";
 if (!["1", "2"].includes(workers)) {
   console.error("TEST_CONCURRENCY must be 1 or 2");
@@ -13,9 +15,7 @@ const integration = args[0] === "--integration";
 if (integration) args.shift();
 const built = args[0] === "--dist";
 if (built) args.shift();
-const patterns = integration
-  ? ["tests/integration/*.ts"]
-  : ["tests/*.ts", "docs/m2/*.test.mjs"];
+const patterns = integration ? integrationTests : fastTests;
 const files = [],
   filters = [];
 for (const arg of args) {

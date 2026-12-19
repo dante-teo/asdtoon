@@ -15,9 +15,7 @@ actor.at(0).pose({ "pivot.angle": 90 }, { duration: 1 })
 console.log(actor.inspect(0.5).matrices.block)
 ```
 
-Local orientation inherits the full basis, including reflection and nonuniform scale. World keeps the axes upright. Gravity adds damped swing to world orientation. Pass swing with stiffness and damping to tune it or add swing to another orientation. Position and scale default to true. Set either to false to decouple it. Toward aims +X at a second anchor. Offset uses the resulting axes before applying the extra angle. Set z for depth.
-
-The current pose and up to 12 earlier samples at 50 ms intervals determine angular displacement from horizontal travel. A damped cosine weights it and the result is limited to 32 degrees. Samples are shared across attachments within one layer evaluation and then released. No playback cache is retained. Decoupled rotation reconstructs perpendicular axes from basis lengths, so shear is lost. Use local without swing for exact affine inheritance.
+Local orientation preserves the full affine basis, including shear. World orientation keeps artwork upright. Gravity adds swing. For a grip, compare both the attachment origin and a transformed point on its axis with the intended hand. [Key transfer](../examples/handoff.ts)
 
 ## View-specific sockets
 

@@ -21,7 +21,6 @@ pnpm dlx skills@1.11.0 install "$root" --skill asdtoon-animator --project --agen
 skill=.agents/skills/asdtoon-animator
 test -d "$skill"
 test ! -L "$skill"
-for ref in runtime roll; do test -s "$skill/references/$ref.md"; done
 test ! -e "$skill/examples/node_modules"
 test -z "$(find .agents -type l -print)"
 diff -r "$root/skills/asdtoon-animator" "$skill"
@@ -38,11 +37,7 @@ else
 fi
 pnpm list asdtoon
 node --input-type=module -e 'if (!import.meta.resolve("asdtoon").startsWith(new URL("node_modules/", import.meta.url).href)) throw Error("SDK outside consumer")'
-pnpm build
-pnpm probe
-node dist/delivery.js
-node dist/frustration.js
-node dist/roll.js
+pnpm lessons
 for sheet in rig-sheet roll-sheet frustration-baseline frustration-hesitant frustration-compare; do
   cmp "output/$sheet.png" "../assets/$sheet.png"
 done

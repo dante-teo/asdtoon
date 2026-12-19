@@ -1,0 +1,168 @@
+path	role	baseline_bytes	final_bytes	disposition	injected	A	B	C
+.github/workflows/checks.yml	executable CI rule	771	933	edited		0	0	0
+.github/workflows/daily.yml	executable CI rule	672	740	edited		0	0	0
+.github/workflows/performance.yml	executable CI rule	660	660	retained		0	0	0
+.github/workflows/release.yml	executable CI rule	3330	3330	retained		0	0	0
+.gitignore	other tracked file	44	44	retained		0	0	0
+.nvmrc	other tracked file	8	8	retained		0	0	0
+AGENTS.md	agent instructions	1921	0	removed	A: full body	0	0	0
+CHANGELOG.md	Markdown	3181	3264	edited		0	0	0
+LICENSE	other tracked file	1066	1066	retained		0	0	0
+README.md	Markdown	3839	2627	edited		0	0	0
+README.zh-CN.md	Markdown	3887	2653	edited		0	0	0
+docs/API.md	Markdown	10202	2479	edited		0	0	0
+docs/actions.md	Markdown	5174	3724	edited		0	0	0
+docs/agents.md	agent instructions	3423	0	removed		0	0	0
+docs/architecture.md	Markdown	5529	802	edited		0	0	0
+docs/assessment-01-artwork.md	Markdown	9378	0	removed		0	0	0
+docs/assessment/cross-character.mjs	executable doc, fixture, data or artwork	840	840	retained		0	0	0
+docs/assessment/task-1-functional-suite.md	Markdown	4380	0	removed		0	0	0
+docs/assessment/task-2-sdk-playback-fixtures.md	Markdown	3165	0	removed		0	0	0
+docs/assessment/task-3-m2-test-isolation.md	Markdown	2077	0	removed		0	0	0
+docs/assessment/task-4-verification-resources.md	Markdown	2171	0	removed		0	0	0
+docs/assessment/task-5-verification.md	Markdown	7919	0	removed		0	0	0
+docs/assessment/task-6-cross-character.md	Markdown	7058	0	removed		0	0	0
+docs/assessment/test-tiers.md	Markdown	13128	0	removed		0	0	0
+docs/attachments.md	Markdown	2202	1591	edited		0	0	0
+docs/characters.md	Markdown	3240	1567	edited		0	0	0
+docs/check-consumer.sh	executable doc, fixture, data or artwork	179	179	retained		0	0	0
+docs/check-packed-release.sh	executable doc, fixture, data or artwork	765	765	retained		0	0	0
+docs/clothing.md	Markdown	5194	2453	edited		0	0	0
+docs/contours.md	Markdown	3435	1397	edited		0	0	0
+docs/debug.md	Markdown	1528	921	edited		0	0	0
+docs/faces.md	Markdown	2075	860	edited		0	0	0
+docs/first-orb.md	Markdown	4046	2456	edited		0	0	0
+docs/m1/check.mts	executable doc, fixture, data or artwork	1740	1740	retained		0	0	0
+docs/m1/check.sh	executable doc, fixture, data or artwork	530	530	retained		0	0	0
+docs/m1/direct.mts	executable doc, fixture, data or artwork	852	852	retained		0	0	0
+docs/m1/recipe.mts	executable doc, fixture, data or artwork	222	222	retained		0	0	0
+docs/m2/README.md	Markdown	7702	1037	edited		0	0	0
+docs/m2/baseline.mjs	executable doc, fixture, data or artwork	1191	1191	retained		0	0	0
+docs/m2/fixtures.mjs	executable doc, fixture, data or artwork	5795	5795	retained		0	0	0
+docs/m2/generate.mjs	executable doc, fixture, data or artwork	7020	7020	retained		0	0	0
+docs/m2/geometry.ts	executable doc, fixture, data or artwork	2465	2465	retained		0	0	0
+docs/m2/heap.mjs	executable doc, fixture, data or artwork	891	891	retained		0	0	0
+docs/m2/motion.ts	executable doc, fixture, data or artwork	2917	2917	retained		0	0	0
+docs/m2/perf-protocol.mjs	executable doc, fixture, data or artwork	1761	1761	retained		0	0	0
+docs/m2/perf-protocol.test.mjs	executable doc, fixture, data or artwork	3888	3888	retained		0	0	0
+docs/m2/performance-results.json	executable doc, fixture, data or artwork	3061	3061	retained		0	0	0
+docs/m2/performance.md	Markdown	3852	376	edited		0	0	0
+docs/m2/performance.mjs	executable doc, fixture, data or artwork	2412	2412	retained		0	0	0
+docs/m2/samples.mjs	executable doc, fixture, data or artwork	3048	3048	retained		0	0	0
+docs/m2/samples.test.mjs	executable doc, fixture, data or artwork	1272	1272	retained		0	0	0
+docs/m3-handoff.md	Markdown	2649	0	removed		0	0	0
+docs/m4/README.md	Markdown	1071	626	edited		0	0	0
+docs/m4/celebrate.svg	executable doc, fixture, data or artwork	4694	4694	retained		0	0	0
+docs/m4/generate.ts	executable doc, fixture, data or artwork	177	177	retained		0	0	0
+docs/m4/replay.md	Markdown	4471	0	removed		0	0	0
+docs/m5/README.md	Markdown	7546	854	edited		0	0	0
+docs/m5/binding.ts	executable doc, fixture, data or artwork	3272	3272	retained		0	0	0
+docs/m5/check.mts	executable doc, fixture, data or artwork	605	605	retained		0	0	0
+docs/m5/check.sh	executable doc, fixture, data or artwork	541	541	retained		0	0	0
+docs/m5/host.ts	executable doc, fixture, data or artwork	3228	3228	retained		0	0	0
+docs/m5/lantern.svg	executable doc, fixture, data or artwork	522	522	retained		0	0	0
+docs/m5/transport.ts	executable doc, fixture, data or artwork	5065	5065	retained		0	0	0
+docs/m6/README.md	Markdown	5870	561	edited		0	0	0
+docs/m6/measure.mjs	executable doc, fixture, data or artwork	5356	5356	retained		0	0	0
+docs/m6/summary.json	executable doc, fixture, data or artwork	8336	8336	retained		0	0	0
+docs/migration.md	Markdown	1981	1981	retained		0	0	0
+docs/packed-setup.sh	executable doc, fixture, data or artwork	1460	1460	retained		0	0	0
+docs/task-1-test-consolidation.md	Markdown	7912	0	removed		0	0	0
+docs/task-2-semantic-actions.md	Markdown	9144	0	removed		0	0	0
+docs/task-2-test-consolidation.md	Markdown	2385	0	removed		0	0	0
+docs/task-3-motion-and-interaction.md	Markdown	9722	0	removed		0	0	0
+docs/task-3-test-consolidation.md	Markdown	2700	0	removed		0	0	0
+docs/task-4-playback.md	Markdown	8145	0	removed		0	0	0
+docs/task-5-discovery-and-diagnostics.md	Markdown	9020	0	removed		0	0	0
+docs/task-6-animator-install.md	Markdown	5565	0	removed		0	0	0
+docs/task-7-roadmap.md	Markdown	15739	0	removed		0	0	0
+docs/verification.md	Markdown	9543	829	edited		0	0	0
+examples/bench.ts	other tracked file	2658	2658	retained		0	0	0
+examples/celebrate.ts	other tracked file	4351	4351	retained		0	0	0
+examples/consumer.ts	other tracked file	2791	2791	retained		0	0	0
+examples/contours.ts	other tracked file	1444	1444	retained		0	0	0
+examples/geometry.ts	other tracked file	1862	1862	retained		0	0	0
+examples/handoff.ts	other tracked file	2593	2593	retained		0	0	0
+examples/intention-replay.ts	other tracked file	3577	3577	retained		0	0	0
+examples/occlusion.ts	other tracked file	2087	2087	retained		0	0	0
+examples/orb.ts	other tracked file	812	812	retained		0	0	0
+examples/player.ts	other tracked file	1709	1709	retained		0	0	0
+examples/preview.ts	other tracked file	1359	1359	retained		0	0	0
+examples/regression.ts	other tracked file	716	716	retained		0	0	0
+examples/secondary.ts	other tracked file	3935	3935	retained		0	0	0
+examples/spatial-score.md	Markdown	2180	2180	retained		0	0	0
+examples/spatial-score.ts	other tracked file	3216	3216	retained		0	0	0
+examples/spatial-sheet.ts	other tracked file	844	844	retained		0	0	0
+examples/style.ts	other tracked file	2409	2409	retained		0	0	0
+package.json	other tracked file	1482	1553	edited		0	0	0
+pnpm-lock.yaml	other tracked file	23407	23407	retained		0	0	0
+pnpm-workspace.yaml	other tracked file	30	30	retained		0	0	0
+scripts/check-animator-install.sh	other tracked file	2066	1922	edited		0	0	0
+scripts/check-animator-retiming.sh	other tracked file	1046	1046	retained		0	0	0
+scripts/e2e.sh	other tracked file	1434	1434	retained		0	0	0
+scripts/test-animator-install-path.sh	other tracked file	490	490	retained		0	0	0
+scripts/test-reporter.mjs	other tracked file	789	789	retained		0	0	0
+scripts/test.mjs	other tracked file	1623	1647	edited		0	0	0
+scripts/validate-animator.rb	other tracked file	1166	1180	edited		0	0	0
+skills/asdtoon-animator/SKILL.md	installable skill descriptor and instructions	3345	235	edited	A/B: name and description	3	3	0
+skills/asdtoon-animator/assets/delivery-sheet.png	skill asset, lesson or configuration	17015	17015	retained		0	0	0
+skills/asdtoon-animator/assets/frustration-baseline.png	skill asset, lesson or configuration	34333	34333	retained		0	0	0
+skills/asdtoon-animator/assets/frustration-compare.png	skill asset, lesson or configuration	19715	19715	retained		0	0	0
+skills/asdtoon-animator/assets/frustration-hesitant.png	skill asset, lesson or configuration	36326	36326	retained		0	0	0
+skills/asdtoon-animator/assets/rig-sheet.png	skill asset, lesson or configuration	10863	10863	retained		0	0	0
+skills/asdtoon-animator/assets/roll-sheet.png	skill asset, lesson or configuration	37612	37612	retained		0	0	0
+skills/asdtoon-animator/examples/LICENSE	skill asset, lesson or configuration	1066	1066	retained		0	0	0
+skills/asdtoon-animator/examples/delivery.ts	skill asset, lesson or configuration	6272	6272	retained		2	3	3
+skills/asdtoon-animator/examples/fixtures/delivery.ts	skill asset, lesson or configuration	915	915	retained		0	0	0
+skills/asdtoon-animator/examples/frustration.md	skill prose	3295	0	removed		0	0	0
+skills/asdtoon-animator/examples/frustration.ts	skill asset, lesson or configuration	7142	7142	retained		3	3	3
+skills/asdtoon-animator/examples/package.json	skill asset, lesson or configuration	375	492	edited		0	0	0
+skills/asdtoon-animator/examples/pnpm-lock.yaml	skill asset, lesson or configuration	5598	5598	retained		0	0	0
+skills/asdtoon-animator/examples/pnpm-workspace.yaml	skill asset, lesson or configuration	13	13	retained		0	0	0
+skills/asdtoon-animator/examples/probe.ts	skill asset, lesson or configuration	2648	2648	retained		1	0	1
+skills/asdtoon-animator/examples/rig.ts	skill asset, lesson or configuration	3007	3007	retained		3	3	3
+skills/asdtoon-animator/examples/roll.ts	skill asset, lesson or configuration	6965	6965	retained		1	1	0
+skills/asdtoon-animator/examples/runtime.ts	skill asset, lesson or configuration	1803	1803	retained		2	2	3
+skills/asdtoon-animator/examples/tsconfig.json	skill asset, lesson or configuration	145	145	retained		1	0	0
+skills/asdtoon-animator/references/delivery.md	skill prose	2924	0	removed		0	0	0
+skills/asdtoon-animator/references/roll.md	skill prose	3940	0	removed		0	0	0
+skills/asdtoon-animator/references/runtime.md	skill prose	4582	0	removed		3	0	0
+src/art.ts	other tracked file	6579	6579	retained		0	0	0
+src/character.ts	other tracked file	12497	12497	retained		3	3	3
+src/contours.ts	other tracked file	3515	3515	retained		0	0	0
+src/debug.ts	other tracked file	2144	2144	retained		0	0	0
+src/direction.ts	other tracked file	7091	7091	retained		0	0	0
+src/envelope.ts	other tracked file	1586	1586	retained		1	0	0
+src/face.ts	other tracked file	3260	3260	retained		0	0	0
+src/human.ts	other tracked file	1989	1989	retained		0	0	0
+src/index.ts	other tracked file	592	592	retained		0	0	0
+src/layers.ts	other tracked file	4942	4942	retained		0	1	1
+src/node.ts	other tracked file	767	767	retained		0	0	0
+src/rig.ts	other tracked file	6606	6606	retained		1	1	2
+src/scene.ts	other tracked file	3932	3932	retained		3	3	3
+src/shapes.ts	other tracked file	1563	1563	retained		0	0	0
+src/surfaces.ts	other tracked file	5260	5260	retained		0	0	0
+src/time.ts	other tracked file	8182	8182	retained		3	3	3
+tests/author.ts	other tracked file	10732	10732	retained		0	0	0
+tests/contours.ts	other tracked file	2309	2309	retained		0	0	0
+tests/fixtures/art.ts	other tracked file	1747	1747	retained		0	0	0
+tests/handoff.ts	other tracked file	3260	3260	retained		0	0	0
+tests/integration/cancellation.ts	other tracked file	2534	2534	retained		0	0	0
+tests/integration/pixels.ts	other tracked file	3539	3539	retained		0	0	0
+tests/interaction.ts	other tracked file	4328	4328	retained		0	0	0
+tests/m2-geometry.ts	other tracked file	3216	3216	retained		0	0	0
+tests/m2-motion.ts	other tracked file	3994	3994	retained		0	0	0
+tests/m4-celebrate.ts	other tracked file	4461	4461	retained		0	0	0
+tests/m5-fixture.ts	other tracked file	2466	2466	retained		0	0	0
+tests/m5-transport.ts	other tracked file	10008	10008	retained		0	0	0
+tests/playback.ts	other tracked file	4766	4766	retained		0	0	0
+tests/refinement.ts	other tracked file	10375	10375	retained		0	0	0
+tests/sdk.ts	other tracked file	12166	12166	retained		0	0	0
+tests/secondary.ts	other tracked file	5404	5404	retained		0	0	0
+tests/semantic-actions.ts	other tracked file	5263	5263	retained		0	0	0
+tests/skill-install.sh	other tracked file	532	532	retained		0	0	0
+tests/style.ts	other tracked file	3102	3102	retained		0	0	0
+tests/test-runner.ts	other tracked file	3324	3324	retained		0	0	0
+tsconfig.check.json	other tracked file	128	128	retained		0	0	0
+tsconfig.json	other tracked file	253	253	retained		0	0	0
+tsconfig.test.json	other tracked file	253	253	retained		0	0	0

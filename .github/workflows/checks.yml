@@ -19,6 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec prettier --check package.json tsconfig.test.json scripts/test.mjs scripts/test-reporter.mjs '.github/workflows/*.yml'
+      - run: pnpm exec prettier --check package.json tsconfig.test.json scripts/test.mjs scripts/test-reporter.mjs scripts/test-files.mjs scripts/check-test-boundaries.mjs scripts/check-doc-examples.mjs tsconfig.runtime.json '.github/workflows/*.yml'
+      - run: node scripts/check-test-boundaries.mjs
       - run: pnpm test
       - run: pnpm build

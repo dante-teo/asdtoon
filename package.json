@@ -34,7 +34,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.check.json",
+    "build": "tsc -p tsconfig.runtime.json && tsc && tsc -p tsconfig.check.json && node scripts/check-doc-examples.mjs",
     "test": "node scripts/test.mjs",
     "preview": "tsx examples/preview.ts",
     "bench": "tsx examples/bench.ts",

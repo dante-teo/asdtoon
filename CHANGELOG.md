@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The installed animator skill now runs all bundled lessons with `pnpm lessons` from a copy of its `examples/` directory. The command builds the lessons and renders their reference sheets.
+- Contributor checks are in the [verification guide](docs/verification.md). The instruction audit, including the blinded scorecard and archived evidence, is in `audit/context/` in the source checkout.
+
 ## 0.3.3
 
 - Added an installable character animation skill with examples and delivery guidance.
@@ -12,7 +17,7 @@
 
 ## 0.3.1
 
-- Added a [consumer roadmap](docs/task-7-roadmap.md) and reproducible examples for comparing character rigs.
+- Added a [consumer roadmap](https://github.com/dante-teo/asdtoon/blob/2630ed48cf8813dbe49b6ef7f292d4b1c183e0d5/docs/task-7-roadmap.md) and reproducible examples for comparing character rigs.
 - Expanded tests for authoring, interaction, playback and semantic actions. The runtime and public API are unchanged from 0.3.0.
 
 ## 0.3.0

@@ -1,0 +1,9 @@
+control	expected_failed_probe	detected
+delete result.performer;	contract	yes
+result.witness=result.performer;	two couriers	yes
+if(revised) result.witness.at(cue+.5).pose({gazeY:-1},{duration:0});	witness	yes
+if(revised) result.performer.at(cue+1).pose({gazeY:-1},{duration:0});	outside window	yes
+return base(fps,cue,false);	midbeat	yes
+const draw=result.scene.renderSVG.bind(result.scene); let count=0; result.scene.renderSVG=(...args)=>draw(...args).replace('</svg>', '<rect x="0" y="0" width="12" height="12" fill="rgb('+((++count)%255)+',0,0)"/></svg>');	seeking	yes
+if(fps===60) result.performer.at(0).pose({gazeX:-.74},{duration:0});	fps	yes
+if(cue!==1) return base(fps,1,revised);	retiming	yes

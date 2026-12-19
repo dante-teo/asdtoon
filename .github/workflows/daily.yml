@@ -19,5 +19,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+        env:
+          TEST_CONCURRENCY: "1"
       - run: pnpm test:integration
       - run: pnpm test:e2e "$RUNNER_TEMP"

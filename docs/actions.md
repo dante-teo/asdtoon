@@ -80,10 +80,6 @@ a.at(3).releaseLook({ duration: 0.25 })
 console.log(a.explain("gazeX", 1.4))
 ```
 
-Override duration means entry time, default zero. Omit hold and release for persistence. Otherwise the plateau and fade each default to zero. Times accept seconds or frames. The end of the fade is exclusive. A zero-length temporary override therefore has no active interval. The ease option affects entry, release uses smoothstep. Each replacement blends from the live lower result. Add mode contributes a weighted offset. Later layers win, then later starts, then later insertions. ReleaseOverride targets existing edits on one key and optionally one layer, preserving partial entry weight. Release during an existing automatic fade leaves that fade running.
+An override blends against the live lower layer. Its entry takes `duration`, its plateau takes `hold`, and its fade takes `release`. The fade end is exclusive. Releasing a specific layer preserves another author’s edits to the same channel. A final bone edit rebuilds world points after IK and can move a contact.
 
-Final edits affect numeric outputs, including solved bone angles. A transform change rebuilds world points subject to joint limits without solving constraints again. Contact can therefore move. Use release(chain, options) for IK and releaseLook(options) for directed gaze. Specify layer to release one priority or omit it to release all registered constraints of that kind. Register constraints before their releases. IK runs before gaze. Higher layers run later within each phase. Each constraint fades from zero, holds indefinitely by default and accepts the same timed hold and release as an override. Pose and procedural clips use a boolean hold instead.
-
-Time is absolute in actor.at(t). Chain methods for simultaneous starts. Use after(delta) to advance relative to the preceding start or track.play for sequential and parallel Action values. Poses replace and persist by default, procedures add and expire. A same-layer replacement starts at the prior sampled value. When interrupting a multi-channel transition, key every channel that must change direction. Higher layers and final edits continue independently.
-
-See [one cue, three readings](m4/README.md) for the runnable orb, cat and robot comparison.
+[One cue on three rigs](m4/README.md) · [Scored interruption and replay](../examples/intention-replay.ts)

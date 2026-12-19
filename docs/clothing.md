@@ -59,19 +59,11 @@ actor.wear(
 )
 ```
 
-Use `actor.removeOutfit()` to restore the base parts in the default slot. A slot replaces its entire previous map immediately for all times. Slots apply in creation order after view parts. Set covers to an array of region names to suppress matching earlier layers. View patches can use null to hide a named part. Use a view cue or procedural art for scheduled changes. A numeric z or a pure function of State controls drawing order. Separate crossing links into distinct parts when you need a visible interior line.
-
-`limb({...bar,connection:"segmented",outline})` draws each capsule separately. Continuous geometry paints borders first and interiors second. Shapes in a silhouette inherit fill and stroke. Use opaque geometry without inline paint or embedded IDs because each shape is emitted twice. Supply bone-local geometry with a bone, scene coordinates otherwise. Generated segments already use scene coordinates. Outline width is the exterior thickness. Joins are round. A shorter link contained in one end disc collapses to that disc. Per-bone stretch affects joint locations, while diameters follow actor scale. Use custom surfaces for other contours and caps.
-
-`bindVertex(rest,{x,y,weights:{a:1,b:2}})` returns a function from State to Point. Bind in scene coordinates before scheduling movement. Weights normalize automatically. `skinPath(rest,commands)` applies the same mapping to M/L/Q/C/Z coordinates, including curve controls. See [working example](../examples/geometry.ts). Extreme folds can self-intersect. `clipped(id,boundary,art)` uses SVG clipPath in the same coordinate system. Assign unique IDs within each actor.
+An outfit replaces its slot for all sampled times. Use a view or procedural art for a scheduled change. Bind weighted vertices in scene coordinates before scheduling motion. [Geometry example](../examples/geometry.ts)
 
 ## Foreground boundaries
 
-Use [articulated](../examples/consumer.ts) when the distal link must remain visible over the base. Supply a base Surface, outline, optional trim and a links map. Each entry accepts a chain's upper, lower and end names, three widths, fill and optional z, cover, endShape and endLayer. For trousers use leg chains with region set to lower. For an independent cuff provide cover.cuff in coordinates centered at the garment edge with +Y along the link. Cover length runs from 0 through 1 at the hinge to 2 at the tip. Optional cover.width controls taper. The end shape uses end-bone coordinates. Joined merges it with the underlying link. Front draws it above coverage.
-
-Only root discs merge with the base. Branch contours omit the initial arc while retaining the closed fill. The base draws at z (default 0), trim at z+1 and branches at z+2 unless overridden. Later keys win ties. To put a limb above a face or its opposite, raise the branch z or return a depth from a pure pose callback. A branch is one depth plane. For alternating overlaps within a branch, split it into surfaces and use openStart, custom contour or clipped. The root must overlap the supplied base.
-
-[Shirt fixture](../examples/occlusion.ts) uses the same algorithm with region upper, R then L, independent sleeves, cuffs, depth and handLayer. Long sleeves default to a foreground hand. Short sleeves use joined hands. Supply a paint-free torso in torso coordinates, optional hand, trim and armWidth. For different proportions keep the torso boundary aligned with the chosen shoulder width.
+Keep crossing links on independently ordered parts. Joining a whole silhouette can erase the forearm border over the torso. Shirt sleeves use link fractions, with the elbow at 1 and wrist at 2. [Occlusion example](../examples/occlusion.ts)
 
 ### Shirt drawing order
 
