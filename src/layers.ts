@@ -55,12 +55,10 @@ export function mount(
       damping <= 0
     )
       throw Error("Positive swing parameters required")
-    // Bounded causal velocity history, evaluated from scratch at each sample.
     const frequency = Math.sqrt(stiffness)
     let last = p.x
     for (let i = 1; i <= 12 && (i - 1) / 20 < s.time; i++) {
       const t = i / 20
-      // A previous view may predate this socket.
       const past = sample(Math.max(0, s.time - t)).points[o.anchor]
       if (!past) break
       const x = past.x
@@ -69,7 +67,6 @@ export function mount(
       last = x
     }
   }
-  // Keep the full affine basis when rotation and scale are inherited.
   const [a, b, c, d] = m
   if (local && o.scale !== false && !sway)
     return multiply([a, b, c, d, x, y], offset)
@@ -131,7 +128,6 @@ function partMatrix(
   return state.world[key]
 }
 
-// Only the layer pass needs earlier states. Each render owns its own cache.
 export function resolveLayers(
   state: State,
   sockets: Rig["sockets"],

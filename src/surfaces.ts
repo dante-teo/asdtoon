@@ -13,11 +13,9 @@ import { circle, ellipse, group } from "./shapes.js"
 import { transform, type Chain } from "./rig.js"
 
 export interface Cover {
-  /** Distance along the two links in link units, between 0 and 2. */
   length: number
   fill: string
   width?: readonly [number, number, number]
-  /** Cuff is local to the end of the covering, with +y along the link. */
   cuff?: Art
 }
 export interface Branch extends Chain {
@@ -36,7 +34,6 @@ export interface Articulation {
   region?: string
   z?: number
 }
-// The cuff and the garment boundary share one fractional link coordinate.
 function coverArt(
   { upper, lower, end, width, cover }: Branch,
   outline: Outline,
@@ -81,7 +78,6 @@ function coverArt(
   return { ...cloth, cuff: placeCuff }
 }
 
-/** Join each root to the base, keeping the rest of each branch in its own depth plane. */
 export function articulated({
   base,
   outline,
@@ -138,7 +134,6 @@ export function articulated({
 }
 
 export interface Shirt {
-  /** Base depth. Trim and arms default to z + 1 and z + 2. */
   z?: number
   torso: Art
   fill: string

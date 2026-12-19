@@ -1,5 +1,4 @@
 #!/bin/sh
-# Run from the checkout root; rejection must precede project creation.
 set -eu
 tmp=$(mktemp -d "$(pwd -P)/.animator-path-XXXXXX")
 trap 'rm -rf "$tmp"' EXIT

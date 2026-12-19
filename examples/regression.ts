@@ -4,7 +4,6 @@ import { grid } from "./contours.js"
 import { checks, probe } from "./occlusion.js"
 import { samples } from "./geometry.js"
 const directory = process.env.ASDTOON_OUTPUT_DIR ?? "output";
-// Explicit destinations are exclusively claimed by one run.
 mkdirSync(directory, { recursive: process.env.ASDTOON_OUTPUT_DIR === undefined });
 for (const [name, svg] of Object.entries({
   checks: checks(),

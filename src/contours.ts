@@ -10,7 +10,6 @@ function check(points: Points) {
   if (points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y)))
     throw Error("Invalid contour coordinate")
 }
-/** One sample per ray, starting at +X and increasing clockwise in y-down space. */
 export function radial(
   radius: number | ((angle: number, index: number) => number),
   samples = 64,
@@ -24,7 +23,6 @@ export function radial(
     return { x: r * Math.cos(a), y: r * Math.sin(a) }
   })
 }
-/** Even arc-length samples of a closed polyline. Keeps the first vertex and winding. */
 export function resample(points: Points, samples = 64): Point[] {
   check(points)
   count(samples)
@@ -47,7 +45,6 @@ export function resample(points: Points, samples = 64): Point[] {
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
   })
 }
-/** Bind corresponding vertices once. Each target name is an ordinary numeric channel. */
 export function morph(rest: Points, targets: Record<string, Points>) {
   check(rest)
   const base = rest.map(({ x, y }) => ({ x, y }))
@@ -77,7 +74,6 @@ export function morph(rest: Points, targets: Record<string, Points>) {
     return out
   }
 }
-/** SVG path data for a closed loop. One gives uniform Catmull-Rom tangents. */
 export function contour(points: Points, smoothing = 0) {
   check(points)
   if (!Number.isFinite(smoothing) || smoothing < 0 || smoothing > 1)

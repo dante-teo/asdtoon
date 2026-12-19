@@ -116,7 +116,6 @@ export function instance(
   };
   return createCharacter(design, { performance });
 }
-// Reuse the map and wrap only this instance's reading of the intention.
 export function quietOrb(delay: number) {
   const actions = maps.orb;
   return instance("orb", {

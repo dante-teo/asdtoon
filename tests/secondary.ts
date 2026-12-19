@@ -80,7 +80,6 @@ for (const design of ["tail", "needle"] as const)
           assert.ok(Math.abs(sample.velocity - p.gain * 9 / (8 * p.duration)) < 1e-10);
           assert.notEqual(sample.angle, secondary(design, "analytical").at(t).channels[i].angle);
         }
-        // Stationary hold: within .01 degree and .05 degree/s after 5 seconds.
         for (const state of settling) {
           const sample = state.channels[i];
           assert.ok(Math.abs(sample.angle + p.gain) < 0.01);

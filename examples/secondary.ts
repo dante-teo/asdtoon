@@ -1,7 +1,6 @@
 import { createScene } from "asdtoon";
 import { sample } from "./spatial-score.js";
 
-// Sample-and-hold commands at the score's lift and touchdown cues.
 const cues = [1, 1.5].map((time) => ({
   time,
   level: sample(time).contact === "lifted" ? 1 : -1,
@@ -31,7 +30,6 @@ export const designs = {
 };
 type State = { angle: number; velocity: number };
 const rest = { angle: 0, velocity: 0 };
-// Underdamped homogeneous displacement about a constant target (degrees, seconds).
 export function damp(
   t: number,
   start: State,
@@ -64,7 +62,6 @@ function channel(t: number, p: Response, recipe: Recipe): State {
     );
     return next < 0 ? endpoint : damp(next, endpoint, last, p);
   }
-  // Superpose two finite authored ease envelopes; don't cut the first one short.
   const ease = (a: number, delta: number) => {
     const u = Math.max(0, Math.min(1, a / p.duration));
     return {
@@ -76,9 +73,6 @@ function channel(t: number, p: Response, recipe: Recipe): State {
     b = ease(next, last - first);
   return { angle: a.angle + b.angle, velocity: a.velocity + b.velocity };
 }
-/** Three tail joints or one needle. Gain is any finite angle; delay is finite
- * and nonnegative (seconds). Phase duration (seconds) and analytical decay
- * and frequency (per second) must be finite and positive for their recipe. */
 export function secondary(
   design: keyof typeof designs,
   recipe: Recipe,

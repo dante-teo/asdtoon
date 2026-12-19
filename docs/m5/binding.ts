@@ -45,7 +45,6 @@ function writer(node: Element, key: "transform" | "opacity") {
   }
   return { write, restore: () => write(original) };
 }
-// parent is the fixed carrier-parent-to-scene CTM, not the housing transform.
 export function bind(
   targets: { carrier?: Element; spark?: Element },
   parent: Matrix,

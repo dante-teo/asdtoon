@@ -43,9 +43,7 @@ for (const t of times) {
   }
 }
 checkSeeking(times, (t) => [a.evaluate(t), scene.renderSVG(t)]);
-// The sampler receives only time, never the traversal index as a fake fps.
 checkSeeking(times, (t, fps = 30) => t * fps);
-// A reused object must not let a later mutation rewrite the reference pose.
 const reused = { pose: { calls: 0 } };
 assert.throws(() => checkSeeking(times, () => {
   reused.pose.calls++;
@@ -65,7 +63,6 @@ for (const [x, y] of [
   [89, 67],
 ])
   assert.notDeepEqual(pixel(first, x, y), pixel(last, x, y));
-// Isolate each edit: the pixel change must come from that channel alone.
 for (const [channel, x, y] of [
   ["gazeX", 56, 37],
   ["open", 64, 51],

@@ -1,4 +1,3 @@
-"""Join the condition key to completed, independently graded packets."""
 import argparse
 import csv
 import json
@@ -44,10 +43,7 @@ def summarize(study, packets, output):
             calls = [e["item"] for e in events if e["type"] == "item.completed" and
                      e["item"]["type"] == "command_execution"]
             received = "\n".join(c["aggregated_output"] for c in calls)
-            # Check positive exposure as well as file availability; commands may truncate long outputs.
             opened = set(exposure["opened"])
-            # Absence of a marker is valid if a worker didn't choose the file.
-            # Reject cross-condition content even when a command reports a plausible path.
             markers = [
                 ("Name the emotion,", "A", str(SKILL)),
                 ("# Start with one sampled pose", "A", str(SKILL.parent / "references/runtime.md")),
@@ -69,7 +65,6 @@ def summarize(study, packets, output):
                                cached_input_tokens=usage["cached_input_tokens"], read_commands=len(calls)))
             exposures[token] = set(exposure["opened"])
             archive.writestr(f"{token}/worker.prompt", prompt)
-            # Archive public command events, outputs and submission. Exclude internal model state.
             archive.writestr(f"{token}/reads.jsonl", "".join(json.dumps(c)+"\n" for c in calls))
             for name in ["solution.diff", "sheet.png", "build.log", "probe.log", "scores.json",
                          "exposure.json", "judge.prompt", "judge.json"]:

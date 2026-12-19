@@ -24,7 +24,6 @@ for (const arg of args) {
   else if (arg.startsWith("-")) throw new Error(`Unknown test option: ${arg}`);
   else files.push(arg);
 }
-// Inherit the same paths in example subprocesses, even with a different cwd.
 process.env.TSX_TSCONFIG_PATH = fileURLToPath(
   new URL(
     built ? "../tsconfig.json" : "../tsconfig.test.json",
@@ -32,7 +31,6 @@ process.env.TSX_TSCONFIG_PATH = fileURLToPath(
   ),
 );
 
-// Node expands these patterns and isolates each matching file in a process.
 const child = spawn(
   process.execPath,
   [

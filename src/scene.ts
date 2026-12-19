@@ -16,8 +16,6 @@ const checkSize = ({ width, height }: Size) => {
   if (![width, height].every((v) => Number.isFinite(v) && v > 0))
     throw Error("Invalid dimensions")
 }
-// Consume complete quoted attributes so metadata and text that resemble
-// id or href assignments are never treated as SVG references.
 function scopeIds(svg: string, prefix: string) {
   if (!/id\s*=|href\s*=|url\(/.test(svg)) return svg
   const urls = (value: string) =>

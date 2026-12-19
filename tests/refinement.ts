@@ -206,9 +206,10 @@ test("invalid references, transforms, input weights and conflicts", () => {
   const a = createCharacter({ bones: { p: {} } })
   assert.throws(() => a.at(0).pose({ x: Infinity }), /channel/)
   assert.throws(() => a.at(0).override({ x: 0 }, { hold: -1 }), /time/)
+  type Rejected<Value, Allowed> = Value extends Allowed ? never : Value
+  const anchor: Rejected<"unknown", Parameters<typeof a.attach>[1]["anchor"]> = "unknown"
   assert.throws(
-    // @ts-expect-error invalid literal anchor
-    () => a.attach("x", { anchor: "unknown", art: "" }),
+    () => a.attach("x", { anchor: anchor as never, art: "" }),
     /attachment/,
   )
   a.at(0).override({ x: 4 })
@@ -216,10 +217,11 @@ test("invalid references, transforms, input weights and conflicts", () => {
   assert.equal(a.evaluate(2).pose.x, 4)
   assert.equal(a.inspect(2).overrides.length, 1)
   const b = createCharacter({ ...humanoidRig(), views: { front: {} } })
-  // @ts-expect-error invalid literal view
-  assert.throws(() => b.at(0).turnTo("other"), /view/)
-  // @ts-expect-error invalid literal chain
-  assert.throws(() => b.at(0).reach("armZ", { x: 0, y: 0 }), /chain/)
+  type Direction = ReturnType<typeof b.at>
+  const view: Rejected<"other", Parameters<Direction["turnTo"]>[0]> = "other"
+  const chain: Rejected<"armZ", Parameters<Direction["reach"]>[0]> = "armZ"
+  assert.throws(() => b.at(0).turnTo(view as never), /view/)
+  assert.throws(() => b.at(0).reach(chain as never, { x: 0, y: 0 }), /chain/)
 })
 test("part replacements are local to an instance and view projection is stateless", () => {
   const design = { bones: { base: {} }, parts: { part: { art: "old" } } }

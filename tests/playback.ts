@@ -94,8 +94,6 @@ test("headless binding probe: shared samples, local times and fragment reference
       assert.deepEqual(snapshot(other.root), before);
     }
   }
-  // Negative control: ignore the actual parent CTM. Equal write counts cannot
-  // establish correct placement when the parent is applied a second time.
   const parent = transform(12, 20, 30);
   const good = instance("good", parent);
   const bad = instance("bad", parent, undefined, transform());

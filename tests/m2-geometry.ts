@@ -72,7 +72,6 @@ test("finite geometry gates measurements and rendering independently of seek ord
   };
   assert.deepEqual([0, 1].map(query), [1, 0].map(query).reverse());
 
-  // A propagated error names the requested frame, not a presumed owner.
   const watcher = createCharacter({ bones: { head: {} } });
   watcher.at(0).lookAt(bone, { duration: 0 });
   assert.deepEqual(checkGeometry("watcher", watcher, 3), [

@@ -1,5 +1,4 @@
 #!/bin/sh
-# Run from checkout root after pnpm install.
 set -eu
 . ./docs/packed-setup.sh
 mkdir -p examples docs/m1

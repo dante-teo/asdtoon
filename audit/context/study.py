@@ -1,4 +1,3 @@
-"""Prepare neutral text-only variants and capture independent read-only CLI sessions."""
 import argparse
 import concurrent.futures
 import hashlib

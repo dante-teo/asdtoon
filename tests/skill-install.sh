@@ -1,5 +1,4 @@
 #!/bin/sh
-# Run from the checkout root with an existing external scratch directory.
 set -eu
 [ "$#" -eq 1 ] || { echo "Usage: sh tests/skill-install.sh EXTERNAL_SCRATCH_DIRECTORY" >&2; exit 2; }
 root=$(pwd -P)

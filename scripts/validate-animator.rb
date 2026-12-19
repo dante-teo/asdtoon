@@ -1,4 +1,3 @@
-# Validate the copied lesson, including links as resolved from the installed tree.
 require 'yaml'
 require 'pathname'
 root = Pathname(ARGV.fetch(0)).realpath

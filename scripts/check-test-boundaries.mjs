@@ -1,4 +1,3 @@
-// Inspect runtime imports after TypeScript's type-only imports have been erased.
 import { build } from "esbuild";
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -41,8 +40,6 @@ for (const [path, { imports }] of Object.entries(metafile.inputs)) {
     true,
   );
   function inspect(node) {
-    // Timers that reject hanging operations are valid. Flag the common sleep
-    // wrapper which passes the Promise's resolve callback to setTimeout.
     if (
       ts.isNewExpression(node) &&
       node.expression.getText(source) === "Promise"

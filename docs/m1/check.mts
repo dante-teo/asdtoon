@@ -29,7 +29,6 @@ for (const { actor, twin } of [direct, recipe]) {
   assert.deepEqual(rim, { x: 40, y: 44 });
   assert.deepEqual(apply(actor.inspect(3).matrices.face, { x: 18, y: 3 }), rim);
 }
-// Replace the solved gaze briefly without editing the drawing or target.
 recipe.actor.at(2.2).override({ gazeX: -1 }, {
   duration: 0,
   hold: 0.1,

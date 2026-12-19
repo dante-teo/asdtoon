@@ -81,8 +81,6 @@ export type State = {
   time: number
 }
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
-// The shortest rotation can cross a stop even when another equivalent
-// angle is reachable. Choose the branch before interpolating the IK weight.
 function jointDelta(current: number, delta: number, limits?: [number, number]) {
   const step = wrap(delta)
   if (!limits) return step

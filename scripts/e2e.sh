@@ -1,5 +1,4 @@
 #!/bin/sh
-# One owned directory and one pack (prepack builds both TS projects).
 set -eu
 [ "$#" -eq 1 ] || { echo 'Usage: pnpm test:e2e EXTERNAL_SCRATCH_PARENT' >&2; exit 2; }
 parent=$(CDPATH='' cd -- "$1" && pwd -P)

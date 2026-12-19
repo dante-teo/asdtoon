@@ -1,4 +1,3 @@
-// Run from the isolated build directory. The scored module imports the same SDK.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -77,7 +76,6 @@ check("two couriers", () => {
     assert.ok(Math.abs(heads[0].x - heads[1].x) > 18);
     assert.equal(take.scene.evaluate(0).actors.length, 2);
     assert.notEqual(take.performer, take.witness);
-    // The courier rig paints skin on its face. Sample each face region in the composed frame.
     const im = render(take.scene.renderSVG(0));
     const pixels = im.pixels;
     for (const head of heads) {

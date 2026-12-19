@@ -1,5 +1,4 @@
 #!/bin/sh
-# Run from the checkout root with an empty external directory.
 set -eu
 root=$(pwd -P)
 if [ "$#" -ne 1 ]; then
@@ -28,7 +27,6 @@ cp -R "$skill" "$scratch/consumer/"
 skill=$scratch/consumer/asdtoon-animator
 ruby "$root/scripts/validate-animator.rb" "$skill"
 cd "$skill/examples"
-# Operator-approved opt-in for this exact release in the relocated copy only.
 if [ "${ASDTOON_VERIFY_032:-0}" = 1 ]; then
   printf "\nminimumReleaseAgeExclude: ['asdtoon@0.3.2']\n" >> pnpm-workspace.yaml
   XDG_CACHE_HOME="$scratch/cache11" corepack pnpm@11.28.13 install --store-dir "$scratch/store11" --frozen-lockfile

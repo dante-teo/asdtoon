@@ -4,7 +4,6 @@ import { createScene, frames } from "asdtoon";
 import { courier } from "./rig.js";
 import { checkSeeking, contactSheet, finite, raster } from "./runtime.js";
 
-// Example direction, in seconds. Poses below start at their cue (not end there).
 const beat = {
   freeze: 0.68,
   recoil: 0.94,
@@ -55,7 +54,6 @@ function stage(revised: boolean, fps: number) {
       { "armR.angle": 0, open: 1 },
       { duration: beat.contact - beat.strike },
     );
-  // Interrupt the follow-through during entry, fade just its contribution.
   pip
     .at(beat.contact + 0.02)
     .override({ "tuft.angle": 32 }, { duration: 0.25 });
@@ -127,7 +125,6 @@ for (const [revised, v] of [
     states.forEach(finite);
     const fastStates = fast.scene.evaluate(frames(t * 60)).actors;
     assert.deepEqual(states, fastStates);
-    // The quiet character (actor 0) is turning her gaze at this subframe.
     if (t === 0.125) {
       for (const [performance, fps, actors] of [
         [v, 30, states],
@@ -219,7 +216,6 @@ for (const [name, v] of [
     ),
   );
 }
-// Compare identical timestamps, baseline above revision. No captions or fonts baked in.
 const comparison = [base, edit]
   .flatMap((v, row) =>
     [lateHold, onset, revisedPeak].map(
@@ -234,7 +230,6 @@ writeFileSync(
     `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="208">${comparison}</svg>`,
   ).asPng(),
 );
-// Fixed wall-clock probes: keep these independent of the edited cue.
 writeFileSync(
   "output/frustration-onset.png",
   contactSheet(edit.scene, [3.31, 3.35, 3.39], 3),

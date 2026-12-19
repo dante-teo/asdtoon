@@ -22,8 +22,6 @@ export interface GeometryFinding {
 
 type Inspection = ReturnType<Character["inspect"]>;
 
-// Keep inspection objects out of the report. Consumers may measure or render
-// only in onValid, after every resolved component has passed the gate.
 export function checkGeometry(
   actor: string,
   instance: Pick<Character, "inspect">,

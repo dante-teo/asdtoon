@@ -64,7 +64,6 @@ test("one key at each seek, independent of traversal and released actor", () => 
     const key = renderedKey(h.scene.renderSVG(3.1));
     const boundary = h.B(3).world.hand, moved = h.B(3.1).world.hand, outgoing = h.outgoing(3);
     for (const p of frame) {
-      // Express each outgoing point in B's boundary hand frame, then move it with B.
       const inHand = local(boundary, apply(outgoing, p));
       assert.ok(
         distance(apply(key, p), apply(moved, inHand)) <= 1e-6,

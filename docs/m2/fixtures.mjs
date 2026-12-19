@@ -151,7 +151,6 @@ export function checkBaseline({ scene, round, twin, cat, human, interaction, liv
     const svg = scenes[5].renderSVG(time);
     const paths = [...svg.matchAll(/ d="M([^ ]+) ([^C]+)C/g)];
     assert.equal(paths.length, 3);
-    // Sample 6/60 is halfway along the first pentagon edge (not on its circumcircle).
     const edge = [
       21 * (1 + Math.cos(2 * Math.PI / 5)),
       21 * Math.sin(2 * Math.PI / 5),

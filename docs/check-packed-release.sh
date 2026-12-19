@@ -1,5 +1,4 @@
 #!/bin/sh
-# Check one release archive, including isolation from enclosing workspaces.
 set -eu
 [ "$#" -eq 2 ] || exit 1
 archive=$2

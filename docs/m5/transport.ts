@@ -1,10 +1,8 @@
-/** Host requests are asynchronous and one-shot; now() is monotonic milliseconds. */
 export interface Clock {
   now(): number;
   request(tick: () => void): () => void;
 }
 
-// Allow for roundoff in sums of scaled clock intervals at grid boundaries.
 function near(a: number, b: number) {
   return (
     Number.isFinite(b) &&
@@ -152,7 +150,6 @@ export function transport(
       if (local === duration) stop();
       show(local, true);
     },
-    /** Supported playback multipliers: (0, Number.MAX_SAFE_INTEGER]. */
     setRate(next: number) {
       if (disposed) return;
       if (!(next > 0 && next <= Number.MAX_SAFE_INTEGER))
@@ -195,7 +192,6 @@ export function transport(
       try {
         player.dispose();
       } catch {
-        // Preserve the setup failure after attempting all cleanup.
       }
       throw error;
     }
