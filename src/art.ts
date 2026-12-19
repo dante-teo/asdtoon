@@ -33,7 +33,6 @@ export interface Outline {
   width: number
 }
 const scale = (s: State) => Math.abs(s.pose.scale ?? 1)
-// Paint all borders underneath all opaque interiors. Shapes inherit paint.
 export function silhouette(outline: Outline, ...pieces: Surface[]): Art {
   if (!Number.isFinite(outline.width) || outline.width < 0)
     throw Error("Invalid outline width")
@@ -67,8 +66,6 @@ export interface Limb {
   openStart?: boolean
   connection?: "continuous" | "segmented"
 }
-// External tangents of adjacent discs form a tapered capsule. A contained
-// disc contributes no tangent, including when joints coincide.
 export function segments(o: Limb): Surface[] {
   const { through = [] } = o
   const nodes = [o.from, ...(Array.isArray(through) ? through : [through]), o.to]
@@ -125,8 +122,6 @@ export type PathCommand =
   | readonly ["Q", Vertex, Vertex]
   | readonly ["C", Vertex, Vertex, Vertex]
   | readonly ["Z"]
-// Bind once using scene coordinates from a rest snapshot. The same mapping
-// works for curve controls, textile seams and arbitrary procedural vertices.
 export function bindVertex(rest: State, v: Vertex): (s: State) => Point {
   const entries = Object.entries(v.weights)
   const total = entries.reduce((sum, [, w]) => sum + w, 0)
@@ -161,7 +156,6 @@ export function skinPath(rest: State, commands: readonly PathCommand[]): Art {
   })
   return (s) => `<path d="${path.map((command) => command(s)).join(" ")}"/>`
 }
-/** Clip two fragments in the same coordinate system. Use a unique id per actor. */
 export function clipped(id: string, boundary: Art, art: Art): Art {
   if (!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(id)) throw Error("Invalid clip id")
   return (s) =>

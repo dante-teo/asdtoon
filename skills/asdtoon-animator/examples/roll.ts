@@ -10,7 +10,6 @@ import {
   raster,
 } from "./runtime.js";
 
-// Each drawing has one handle passing through local (0,0).
 const broom =
   '<path d="M8 0H-45" stroke="#77452e" stroke-width="4"/><path d="M-40 -4L-58 -9V9L-40 4Z" fill="#dcaa37"/><path d="M-45 -5V5" stroke="#77452e" stroke-width="3"/>';
 const pan =
@@ -25,10 +24,7 @@ function setup(fps: number, slip = 0, socketSlip = 0) {
     z: -3,
   });
   a.attach("pan", { art: pan, anchor: "gripR", orientation: "local", z: 1.5 });
-  // The far arm folds across the coat. Layer ownership never changes;
-  // the depth crossings come from projected overlap, not a timed z swap.
   const keys = [
-    // seconds, body centre, rotation, far arm, folded legs
     [0, 90, 106, 0, 0, 0],
     [0.45, 90, 106, 0, 0, 0],
     [0.8, 87, 111, -7, -22, 52],
@@ -67,12 +63,10 @@ function setup(fps: number, slip = 0, socketSlip = 0) {
   return { a, scene };
 }
 const dist = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
-// Each visible fist is a circle centered at (0,0) in its hand bone frame.
 function gripError(propGrip: Point, state: State, hand: "handL" | "handR") {
   return dist(propGrip, apply(state.world[hand], { x: 0, y: 0 }));
 }
 const maxima = { broom: 0, pan: 0 };
-// Measure opaque artwork in local coordinates, including stroke widths.
 function bounds(art: string, width: number, height: number) {
   const image = raster(
     `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><g transform="translate(80 80)">${art}</g></svg>`,
@@ -144,8 +138,6 @@ for (const fps of [30, 60]) {
     return [order, matrices, scene.renderSVG(t)];
   });
 }
-// Locate the actual coat/far-grip raster crossings rather than assuming
-// the fold key is where the last exposed pixel disappears.
 const crossing = setup(60);
 function covered(t: number) {
   const p = crossing.a.inspect(t).state.points.gripL;
@@ -187,7 +179,7 @@ function diagnose(slip: number) {
   );
   const rgb = (p: Point) =>
     pixel(image, Math.round(p.x), Math.round(p.y)).slice(0, 3);
-  assert.deepEqual(rgb(state.points.gripL), [73, 153, 154]); // coat covers hand
+  assert.deepEqual(rgb(state.points.gripL), [73, 153, 154]);
   assert.deepEqual(rgb(apply(m.broom, { x: -52, y: 0 })), [220, 170, 55]);
   assert.deepEqual(rgb(apply(m.pan, { x: 19, y: 0 })), [55, 109, 192]);
   assert.deepEqual(rgb(apply(m.pan)), [255, 188, 135]);

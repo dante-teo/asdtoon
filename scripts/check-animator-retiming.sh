@@ -1,5 +1,4 @@
 #!/bin/sh
-# Run only in the disposable installed examples copy, after the baseline render.
 set -eu
 cp frustration.ts frustration.ts.saved
 cp fixtures/delivery.ts fixtures/delivery.ts.saved

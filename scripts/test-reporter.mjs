@@ -1,8 +1,6 @@
 import { Readable } from "node:stream";
 import { spec } from "node:test/reporters";
 
-// Node reports an empty filtered file as a passing test. Only events from
-// registered cases have an entryFile in the isolated runner.
 export default async function* report(events) {
   let executed = false;
   async function* observe() {

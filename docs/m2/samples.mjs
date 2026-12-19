@@ -1,6 +1,5 @@
 import { frames, seconds } from "asdtoon";
 
-// Scene IDs follow fixtures.mjs; actor identity is independent of draw order.
 export function sample(b, frame) {
   const rows = [];
   const fixtures = [
@@ -55,7 +54,6 @@ export function sample(b, frame) {
       }
     }
   }
-  // JSON has only one representation of zero. Normalize at the measurement boundary.
   return rows.map((row) => ({ ...row, value: normalize(row.value) }));
 }
 
@@ -69,7 +67,6 @@ function normalize(v) {
   return v === 0 ? 0 : v;
 }
 
-// The fixture draws one untransformed radius-4 circle with explicit cx and cy.
 function propCenter(svg) {
   const circles = [...svg.matchAll(/<circle\b[^>]*>/g)]
     .map(([tag]) =>

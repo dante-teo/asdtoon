@@ -17,8 +17,6 @@ function finite(x) {
   assert.ok(Number.isFinite(x));
   return x;
 }
-// Independent explicit midpoint integration. Freeze forcing at the substep
-// midpoint so discontinuities on grid boundaries affect only the new interval.
 function reference(force, p, hz) {
   let x = 0,
     v = 0;
@@ -102,7 +100,6 @@ for (const [design, params] of Object.entries(designs)) {
           false,
         );
       } else {
-        // Retain only samples at the original segment boundaries.
         compare(
           "cue-held control",
           (t) => {
@@ -120,7 +117,6 @@ for (const [design, params] of Object.entries(designs)) {
         const query = makeBounded(p, force);
         const fullPrefix = makeBounded(p, force, Infinity);
         compare("bounded", (t) => query(t).angle, true);
-        // Same step grid, but retain the entire prefix to isolate window loss.
         let truncation = 0;
         for (const t of times)
           truncation = Math.max(
@@ -143,7 +139,6 @@ for (const [design, params] of Object.entries(designs)) {
       }
     }
 }
-// Timings are observations, never pass/fail thresholds.
 const p = designs.needle[0],
   force = (t) => (p.gain * sample(t).tip.x) / 30;
 const timedQuery = makeBounded(p, force);

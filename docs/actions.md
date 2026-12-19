@@ -61,9 +61,11 @@ actor.at(frames(60)).pointAt({ x: 100, y: -110 }, "R", {
   hold: false,
 })
 
-console.log(actor.inspect(frames(66)).goals.length) // 2
-console.log(actor.inspect(frames(67)).goals.length) // 1
+console.log(actor.inspect(frames(66)).goals.length)
+console.log(actor.inspect(frames(67)).goals.length)
 ```
+
+The actor has two goals at frame 66 and one at frame 67.
 
 The arm and finger share duration, easing and intensity. By default both hold after the transition. With `hold: false`, the last sample still includes the gesture. At the next sample the earlier reach continues and the finger returns to its underlying value without a fade. A zero-duration temporary gesture affects only its start instant.
 

@@ -32,7 +32,6 @@ export function score(seed = 2) {
   ];
   return { fps: 60, seed, mappingVersion: 1, resolved, entries };
 }
-// Offsets are relative to invocation; delays belong to individual beats.
 export function switchBeats(p: Extract<Entry, { kind: "switch" }>["payload"]) {
   return [{ offset: 0, delay: 0, kind: "enter" }, {
     offset: 4,
@@ -54,7 +53,6 @@ export function replay(
   const actor = instance(kind, undefined, { work: {}, focus: {} });
   actor.track.play(0, breathing(log.resolved, 4));
   const peak = channels[kind](1, 1);
-  // Another author shares a key but not the entry layer.
   const key = Object.keys(peak)[0];
   actor.edit(0, { [key]: 0.1 }, { mode: "add", layer: 1 });
   const entries = [...log.entries].sort((a, b) =>

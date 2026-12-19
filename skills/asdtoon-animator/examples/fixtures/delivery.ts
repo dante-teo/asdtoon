@@ -1,5 +1,3 @@
-// Timing-only director's score, seconds. Each pair is [aperture, roundness]
-// at the crest of one equal subdivision, not a phonetic transcription.
 export const cues = [
   {
     id: "command",

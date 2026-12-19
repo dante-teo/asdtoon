@@ -1,14 +1,11 @@
 import { createCharacter, motion, type Performance, type Time } from "asdtoon";
 
-// Consumer policy v1: energy is normalized; seed belongs to the instance.
 export interface Profile {
   readonly energy: number;
   readonly seed: number;
 }
 export const exampleProfile: Profile = { energy: 0.75, seed: 2 };
 
-// Example resolves to speed 1.25, one-second gesture, peak offset 0.875,
-// and a two-second breath of amplitude 0.25 starting 1/8 cycle in.
 export function resolveStyle({ energy, seed }: Profile) {
   if (!(energy >= 0 && energy <= 1 && Number.isSafeInteger(seed) && seed >= 0))
     throw Error("Expected normalized energy and a nonnegative integer seed");
@@ -25,7 +22,6 @@ export function resolveStyle({ energy, seed }: Profile) {
 }
 
 type Style = ReturnType<typeof resolveStyle>;
-// Live offset relative to the authored beat's start, not a sampling cursor.
 export function breathOnly(style: Style, elapsedSeconds: number) {
   return (
     style.breathAmplitude *

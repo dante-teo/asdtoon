@@ -9,7 +9,6 @@ import { comparePosition } from "./motion.ts";
 import { checkGeometry } from "./geometry.ts";
 
 const directory = process.env.ASDTOON_OUTPUT_DIR ?? "output/m2";
-// Explicit destinations are exclusively claimed by one run.
 mkdirSync(directory, { recursive: process.env.ASDTOON_OUTPUT_DIR === undefined });
 const save = (name, text) => writeFileSync(`${directory}/${name}`, text);
 const json = (name, data) => save(name, JSON.stringify(data, null, 2) + "\n");
@@ -25,7 +24,6 @@ const order = (fs) => (reverse ? fs.toReversed() : fs);
 function grids(name, scene, actors, selected) {
   const columns = 3,
     rows = Math.ceil(selected.length / columns);
-  // An empty named group makes the public sheet's ID namespace observable.
   scene.add('<g id="cell"/>');
   for (const mode of ["clean", "annotated"]) {
     if (mode === "annotated")
@@ -186,7 +184,6 @@ assert.deepEqual(
     ["invalid_transform", "marker", "e"],
   ],
 );
-// Non-finite numbers would turn into null on serialization.
 assert.deepEqual(JSON.parse(JSON.stringify(geometry)), geometry);
 const diagnostics = [
   ...geometry,

@@ -1,9 +1,8 @@
+import { docSnippets } from "./doc-snippets.mjs";
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 
-// Treat each published TypeScript fence as a standalone consumer entry. Tutorials
-// that copy orb.ts beside the entry resolve it from the shipped examples folder.
 const options = {
   strict: true,
   noEmit: true,
@@ -15,12 +14,9 @@ const host = ts.createCompilerHost(options);
 const snippets = new Map();
 for (const path of globSync(["README*.md", "docs/**/*.md"])) {
   const text = readFileSync(path, "utf8");
-  for (const match of text.matchAll(
-    /^`{3}(?:ts|typescript)\r?\n([\s\S]*?)^`{3}\s*$/gm,
-  )) {
-    const line = text.slice(0, match.index).split("\n").length + 1;
+  for (const { line, source } of docSnippets(text)) {
     const file = resolve("examples", `.snippet-${snippets.size}.mts`);
-    snippets.set(file, { path, line, source: match[1] });
+    snippets.set(file, { path, line, source });
   }
 }
 const read = host.readFile.bind(host);

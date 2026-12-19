@@ -85,7 +85,6 @@ test("authored endpoint and displayed seam have independent limits", () => {
       });
     if (x === 60) {
       const at = (f: number) => actor.evaluate(frames(f)).points.hub.x;
-      // Seek directly to the reset before inspection can prepare the timeline.
       const coldEndpoint = at(60);
       assert.equal(coldEndpoint, at(0));
       assert.equal(at(59) - at(0), 59);
@@ -95,7 +94,6 @@ test("authored endpoint and displayed seam have independent limits", () => {
     const forward = JSON.stringify(findings);
     [60, 59, 0].forEach((f) => actor.inspect(frames(f)));
     assert.equal(JSON.stringify(report()), forward);
-    // Normalize only the assertion, not the consumer measurement.
     assert.deepEqual(
       findings.map((f) =>
         "observed" in f && f.observed !== undefined

@@ -25,7 +25,9 @@ import { Timeline, frames } from "asdtoon"
 
 const track = new Timeline(60, { flash: 0 })
 track.to(frames(18), { flash: 1 }, { duration: 0, hold: false })
-console.log([17, 18, 19].map((n) => track.at(frames(n)).flash)) // [0, 1, 0]
+console.log([17, 18, 19].map((n) => track.at(frames(n)).flash))
 ```
+
+The flash values at frames 17 through 19 are `[0, 1, 0]`.
 
 Independent movement can occupy an additive layer. A held replacement captures the earlier pose at its start. A temporary numeric clip includes its end instant. Constraint and override envelopes use their own timed holds and releases. [Actions and interruptions](actions.md)

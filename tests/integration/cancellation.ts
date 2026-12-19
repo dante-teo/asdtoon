@@ -40,8 +40,6 @@ test(
         detached: true,
         stdio: ['ignore', 'pipe', 'inherit'],
       });
-      // The socket stays open for the worker's lifetime. EOF observes teardown
-      // without racing OS reaping or depending on the test reporter's buffering.
       child.stdout.resume();
       let disconnected = Promise.resolve();
       let ready = false;

@@ -16,7 +16,6 @@ const ease = (x: number) => {
   return u * u * (3 - 2 * u);
 };
 const dial = { x: 129, y: 63, radius: 9 };
-// Art-directed downward tilt from the extended wrist to the dial.
 const dialTilt = 20;
 function stage(take: typeof cues, fps = 30, manual = true) {
   let end = 0;
@@ -40,7 +39,6 @@ function stage(take: typeof cues, fps = 30, manual = true) {
         ease((t - demo.start) / 0.35) * (1 - ease((t - recover.start) / 0.65));
       const breath =
         Math.sin((2 * Math.PI * (t - intro.start)) / demo.duration) * (1 - hot);
-      // Director interrupts the automatic product look with eye contact only.
       const glance =
         manual && c === intro
           ? Math.sin((Math.PI * (t - intro.start)) / intro.duration) ** 4
@@ -63,7 +61,6 @@ function stage(take: typeof cues, fps = 30, manual = true) {
     },
     { duration: end, hold: true },
   );
-  // Pocket timer: solid housing, amber dial and three remaining-time ticks.
   const scene = createScene({
     width: 160,
     height: 108,
@@ -77,7 +74,6 @@ function stage(take: typeof cues, fps = 30, manual = true) {
   return { actor, scene, end, command, pause, intro, demo, recover };
 }
 mkdirSync("output", { recursive: true });
-// A replacement take edits timing, not dialogue, shapes, or neighboring cues.
 const introIndex = cues.findIndex(c => c.id === "intro");
 assert(introIndex >= 0);
 const replacement = longer[introIndex];
@@ -153,7 +149,6 @@ for (const [name, take] of [
   }
   const extended = s.actor.evaluate(s.demo.start + 0.5);
   assert.equal(extended.pose.pointR, 1);
-  // The rig draws its index along local +x, starting at (0,-2).
   const [a, b, c, d, x, y] = extended.world.handR;
   const dx = dial.x - (x - 2 * c),
     dy = dial.y - (y - 2 * d);

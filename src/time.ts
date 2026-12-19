@@ -32,7 +32,6 @@ export interface Action {
   length: (fps: number) => number
   run: (track: Timeline, start: number) => void
 }
-// Recover exact frame boundaries after floating-point addition. Keep subframes.
 function snapFrame(s: number, fps: number) {
   const index = s * fps
   const nearest = Math.round(index)
@@ -89,7 +88,6 @@ function applyClip(p: Pose, mode: Clip["mode"], values: Pose) {
   for (const k in values) p[k] = (mode === "add" ? (p[k] ?? 0) : 0) + values[k]
 }
 
-// One cache per query, shared by channels or attachments within that query.
 export function memoize<K, V extends object>(sample: (key: K) => V) {
   let cache: Map<K, V> | undefined
   return (key: K) => {
@@ -102,7 +100,6 @@ export function memoize<K, V extends object>(sample: (key: K) => V) {
   }
 }
 
-// Inspection needs every contributor, even those masked by a held replacement.
 export function traceTimeline(track: Timeline, t: number) {
   const clips = track.active(t)
   const pose = { ...track.initial }
@@ -191,7 +188,6 @@ export class Timeline {
         throw Error("Invalid sampled channel " + key)
     return values
   }
-  // Indexed channels can share a wide clip. Keep samples local to this time.
   private indexedValues(t: number) {
     return memoize((clip: Clip) => this.value(clip, t))
   }
@@ -216,7 +212,6 @@ export class Timeline {
   private prepare() {
     if (!this.dirty) return
     this.clips.sort((a, b) => a.layer - b.layer || a.start - b.start)
-    // Only held replacements on one layer permanently mask earlier values.
     const layer = this.clips[0]?.layer
     const indexable = this.clips.length >= 16 && this.clips.every(
       (c) => c.hold && c.keys && c.mode === "replace" && c.layer === layer,

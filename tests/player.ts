@@ -75,7 +75,6 @@ test("preview marks inclusive frames, wraps, stops and clears", async (t) => {
   get("loop").checked = true
   click("play")
   expectFrame(4)
-  // 30 Hz callbacks for a 60 fps scene
   for (const elapsed of [2, 4, 6, 8]) {
     advance(elapsed)
     expectFrame(elapsed % 4 === 2 ? 5 : 4)

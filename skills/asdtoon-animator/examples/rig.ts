@@ -1,6 +1,5 @@
 import { createCharacter, type State } from "asdtoon";
 
-// Pip, an original paper-cut courier. Coordinates are local to each joint.
 const ink = "#292640",
   skin = "#ffbc87";
 const arm = (side: number) =>

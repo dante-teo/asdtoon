@@ -3,7 +3,6 @@ import { Resvg } from "@resvg/resvg-js";
 import { sheet } from "asdtoon/debug";
 import { seconds, type Scene, type State, type Time } from "asdtoon";
 
-// Example utilities; these are not Asdtoon methods.
 export const sample = <T>(
   at: Time,
   fps: number,

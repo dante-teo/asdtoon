@@ -39,7 +39,6 @@ for (const kind of kinds)
       shuffled = copy();
     shuffled.entries.reverse();
     const warm = replay(kind, shuffled);
-    // Share evaluated poses across channel assertions, never across instances.
     const samples = new WeakMap<typeof actor, Map<number, ReturnType<typeof actor.evaluate>["pose"]>>();
     const pose = (a: typeof actor, frame: number) => {
       let frames = samples.get(a);
@@ -87,11 +86,9 @@ for (const kind of kinds)
       near(val(actor, 45) - val(ref, 45), v / 2);
       near(val(actor, 52.5) - val(ref, 52.5), v / 4);
       near(val(actor, 60), val(ref, 60));
-      // Both serial reactions are half released; layer each over its predecessor.
       const firstMix = (val(ref, 80) + v * log.resolved.gestureAmplitude) / 2;
       near(val(actor, 80), (firstMix + v * 0.4) / 2);
       near(val(actor, 84), val(ref, 84));
-      // The short accent survives (smooth entry at frame 37.5 has weight 0.15625).
       near(val(actor, 37.5) - val(ref, 37.5), v * (0.15625 + 0.2));
       near(val(actor, 72), v * 0.4);
       near(val(other, 72), v * log.resolved.gestureAmplitude);

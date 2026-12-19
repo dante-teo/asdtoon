@@ -48,7 +48,6 @@ function tick(now: number) {
     toggle(false)
     return
   }
-  // Show Out before wrapping, even when a slow callback skips past it.
   let next = Math.min(first + n, last)
   if (n >= count && frame === last) {
     next = first

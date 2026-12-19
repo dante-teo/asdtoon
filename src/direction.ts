@@ -29,7 +29,6 @@ export const expressions = {
   tired: { squint: 0.68, brow: 4, smile: -0.2 },
   deadpan: { squint: 0.53, brow: 2 },
 }
-// Reset every channel used by a named expression, in preset order.
 const neutral: Pose = Object.fromEntries(
   Object.values(expressions).flatMap((pose) => Object.keys(pose).map((k) => [k, 0] as const)),
 )

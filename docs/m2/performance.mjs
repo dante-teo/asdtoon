@@ -4,7 +4,6 @@ import { checkRender, checkHeap } from './perf-protocol.mjs';
 
 export async function runWorker(script, flags = [], { validate, readyDeadline } = {}) {
   const path = fileURLToPath(new URL(script, import.meta.url));
-  // execFile collects bounded output and calls back after the child's pipes close.
   const output = await new Promise((resolve, reject) => {
     let timer, phase = readyDeadline === undefined ? 'execution' : 'startup';
     let expired;

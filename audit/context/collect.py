@@ -1,4 +1,3 @@
-"""Audit CLI reads, build each new lesson, and prepare anonymous judging packets."""
 import concurrent.futures
 import difflib
 import json
@@ -51,7 +50,6 @@ def build(r):
     lesson = dest/"lesson"
     shutil.copytree(work/"skills/asdtoon-animator/examples",lesson)
     (lesson/"reaction.ts").write_text(source+"\n")
-    # Use a private SDK package built from the same source and the frozen checkout compiler.
     modules=lesson/"node_modules"
     modules.mkdir()
     sdk=modules/"asdtoon"
@@ -66,7 +64,6 @@ def build(r):
     result=subprocess.run([ROOT/"node_modules/.bin/tsc","-p","tsconfig.json"],cwd=lesson,
                           capture_output=True,text=True,timeout=90)
     (dest/"build.log").write_text(result.stdout+result.stderr)
-    # tsc emits runnable JS even for type errors; grade any independently runnable probe.
     probe=subprocess.run(["node","probes.mjs","dist/reaction.js"],cwd=lesson,
                          capture_output=True,text=True,timeout=120)
     (dest/"probe.log").write_text(probe.stdout+probe.stderr)
@@ -80,7 +77,6 @@ def build(r):
 
 def judge(r):
     dest=BUILD/r["id"]
-    # Use an empty fresh directory, not the worker checkout. No packet contains a condition key.
     with tempfile.TemporaryDirectory(prefix="packet-") as neutral:
         tmp=Path(neutral)
         args=["codex","exec",*FLAGS,"--skip-git-repo-check","-C",neutral,"-m","gpt-6.2-sol"]
@@ -103,8 +99,6 @@ def judge(r):
 
 
 def build_sdk():
-    # All three conditions have identical non-Markdown content. Compile that
-    # revision, even if the checkout running the grader has since moved on.
     dest = study / "build-sdk"
     snapshot = study / key[0]["id"]
     if not dest.exists():

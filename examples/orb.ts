@@ -1,6 +1,5 @@
 import { createCharacter, type State } from "asdtoon";
 
-// Source group, in illustration coordinates. The pupil flattens to a lid line.
 export function orb() {
   return createCharacter({
     bones: { orb: { x: 40, y: 30, pivot: { x: 4, y: 3 } } },
