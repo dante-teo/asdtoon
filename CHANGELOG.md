@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
 
 - The installed animator skill now runs all bundled lessons with `pnpm lessons` from a copy of its `examples/` directory. The command builds the lessons and renders their reference sheets.
+- Added artwork refinement lessons and motion diagnostics, plus frame-range controls and playback in the browser preview.
+- Streamlined the SDK implementation while retaining its public API and behavior.
 - Contributor checks are in the [verification guide](docs/verification.md). The instruction audit, including the blinded scorecard and archived evidence, is in `audit/context/` in the source checkout.
 
 ## 0.3.3
