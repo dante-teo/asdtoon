@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "probe": "node dist/probe.js",
-    "lessons": "pnpm build && pnpm probe && node dist/delivery.js && node dist/frustration.js && node dist/roll.js"
+    "lessons": "pnpm build && pnpm probe && node dist/delivery.js && node dist/frustration.js && node dist/roll.js && node dist/refine.js"
   },
   "dependencies": {
     "asdtoon": "0.3.2",
