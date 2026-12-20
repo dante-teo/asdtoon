@@ -1,20 +1,61 @@
 # Inspecting samples
 
 ```ts
-import { createCharacter, createScene } from "asdtoon"
-import { overlay, sheet } from "asdtoon/debug"
+import { createCharacter, createScene } from "asdtoon";
+import { overlay, sheet } from "asdtoon/debug";
 const a = createCharacter({
   bones: { base: {}, end: { parent: "base", x: 30 } },
   parts: {},
-})
-a.at(0).pose({ x: 40, y: 40 }, { duration: 0 })
-const scene = createScene({ width: 140, height: 100 }).add(a)
-const trace = a.inspect(0.5)
-const analysis = a.explain("x", 0.5)
-const grid = sheet(scene, [0, 0.25, 0.5, 1], 2)
-const annotated = scene.add(overlay(a, 0.5)).renderSVG(0.5)
+});
+a.at(0).pose({ x: 40, y: 40 }, { duration: 0 });
+const scene = createScene({ width: 140, height: 100 }).add(a);
+const trace = a.inspect(0.5);
+const analysis = a.explain("x", 0.5);
+const grid = sheet(scene, [0, 0.25, 0.5, 1], 2);
+const annotated = scene.add(overlay(a, 0.5)).renderSVG(0.5);
 ```
 
 Use `explain` to identify which edit wins on a channel. Use `inspect` when the pose looks right but a layer or attachment appears in the wrong place. The overlay bounds cover joints and sockets, so inspect the rendered frame for artwork extending beyond them.
 
 For frame-specific overlays, trails and paired measurements, [generate the M2 evidence bundle](m2/README.md#generate-the-m2-evidence-bundle).
+
+## Scan a hold
+
+After `pnpm build`, run this from the checkout in a directory with no existing draft.svg or fixed.svg. The [telescoping robot](../examples/contact.ts) reaches for an orange weight, carries it during [1, 2) seconds and retracts with a deliberate wrist snap.
+
+```sh
+node --import tsx --input-type=module <<'JS'
+import { inspectFrame, review } from "./examples/contact.ts"
+import { writeFileSync } from "node:fs"
+const fps = 20
+const context = new Set([0, fps, 2*fps, 2.5*fps, 3*fps])
+for (const draft of [true, false]) {
+  const name = draft ? "draft" : "fixed"
+  for (let f = 0; f <= 3*fps; f++) {
+    const errors = inspectFrame(f, fps, draft)
+    if (!Object.keys(errors).length) continue
+    console.log(name, f, errors)
+    for (const i of [f-1, f, f+1]) context.add(i)
+  }
+  const frames = [...context].sort((a,b) => a-b)
+  console.log(name, frames)
+  writeFileSync(name+".svg", review(frames, fps, draft), {flag:"wx"})
+}
+JS
+```
+
+Read both strips left to right in printed frame order. Outside the hold, compare the handle with its resting point (70, 30) before pickup or (110, 30) after release. Proximity to the tip is fine. At 20 fps the weight follows the tip too early on frames 16–19 and again on 41–43. Remove that extra following. The box offset separates the handle from the gold tip by 10 units on frames 24–25. The base shifts 6 units on 30–31. The wrist turns 90° on 35 and back on 37, so the gap on 35–36 comes from rotation. Remove the offset, base shift and stray wrist key together. Keep the snap on 50 and the released weight in place.
+
+Substitute any two points in the same space, including a local artwork mark mapped with `apply`. Compare a plant against its first planted sample to catch cumulative drift. For IK compare the solved end with the goal and inspect the elbow too, since different bend choices can reach the same point. The turn here measures the shortest change of the world x axis per sample during the hold. For a speed limit use degrees per second and account for fps. Sample more densely for brief events or large turns. Passing samples cannot establish contact between frames or a convincing silhouette.
+
+## Evaluation and tradeoffs
+
+`evaluate` supplies world-space bone and socket points and transforms at any time; `apply` maps an authored artwork point into that same space. An agent can scan a chosen interval, print every failing frame and use `sheet` or `overlay` to review nearby poses. The robot recipe combines these primitives for contact, a planted base, orientation changes and a released prop. Its draft and fixed versions keep the deliberate snap. The accompanying test checks both forward and reverse seeks at 20 and 60 fps. This reduces the work of assembling a scan, but authors must still choose points, intervals, tolerances and a sampling rate, and interpret the images. In particular, a sample can miss a short event between frames and a small numerical gap does not prove a good silhouette.
+
+For a character attachment, `inspect(t).matrices[name]` maps a point in the prop artwork to scene space; compare that point with `inspect(t).state.points[socket]` during the intended hold. Socket offsets and attachment offsets are different things: both can place the artwork away from the visible hand. The [attachment guide](attachments.md) covers local, world and gravity orientations and view-specific sockets; the [handoff example](../examples/handoff.ts) shows a transfer between owners. An attached prop follows its anchor, so a pickup or release still needs authored staging and interval logic. In the [animator skill's roll lesson](../skills/asdtoon-animator/examples/roll.ts), the broom and pan use grip sockets and attachment matrices; its checks deliberately vary attachment and socket offsets, inspect layering, and compare seeks at 30 and 60 fps. The skill supplies useful runnable examples but its entry point does not explain this interval diagnostic workflow, which is why this guide connects the pieces.
+
+IK solves a two-link chain toward a target with a selected bend; joint limits, unreachable targets, blends and subsequent bone overrides can affect the result. A reached target alone does not establish a plausible elbow or connected artwork. Compare the end to the goal, inspect the intermediate joint and its orientation over time, and review the surrounding frames. See [actions](actions.md) for reach and override behavior.
+
+The reported production symptoms suggest authoring issues to investigate: a spoon missing a mouth, premature pickup, sliding feet and lost grips can result from timing, targets or artwork alignment; unnatural elbows and apparently disconnected limbs can also arise from bend choices or drawing geometry. These are hypotheses from the production description, not diagnoses of particular shots. The optional day-off project was not available for inspection in this evaluation, so no conclusions about its implementation are claimed. The recurring SDK friction is discoverability and composition of interval checks and visual context, not evidence that the solver should decide what motion is correct.
+
+No core API change is needed for this example. This recipe was chosen over a new constraint framework, anatomy rules or automatic corrections: the existing sampled geometry and rendering primitives express the checks while leaving coordinate systems, custom rigs, timing, intentional discontinuities and tolerances with the author. A generic interval abstraction may become worthwhile if repeated independent uses expose a common need, but this example alone does not establish one.
