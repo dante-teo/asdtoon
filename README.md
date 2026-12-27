@@ -39,6 +39,7 @@ New to custom rigs? [Animate a grouped orb without a template](docs/first-orb.md
 
 - [Rigs and views](docs/characters.md) · [Geometry, clothing and occlusion](docs/clothing.md)
 - [Animation and overrides](docs/actions.md) · [Attachments](docs/attachments.md)
+- [Pick up a cup with fixed-length arms](docs/attachments.md#pick-up-a-cup-and-put-it-back) · [Pose elbows independently with both hands on a cup](docs/clothing.md#artist-directed-elbows)
 - [Facial controls](docs/faces.md) · [Optional contours](docs/contours.md)
 - [Debugging](docs/debug.md) · [Public consumer exercise](examples/consumer.ts)
 

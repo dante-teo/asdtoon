@@ -6,6 +6,15 @@ Core names come from `asdtoon`. See the generated [declarations](../dist/index.d
 
 The [public consumer](../examples/consumer.ts) builds a rig, attaches art and schedules movement. Use a separate `asdtoon/node` import for file output. Scene items draw in insertion order.
 
+## Arm poses and artwork
+
+| Goal | API |
+| --- | --- |
+| Move a fixed-length arm to a target | Use `reach` with the chain endpoint. The default humanoid `armR` ends at the wrist. See [wrist and grip distances](attachments.md#wrist-and-grip-distances). |
+| Carry a prop | Use [`attach`](attachments.md) on a grip socket. Choose `orientation: "world"` to keep a cup upright. |
+| Draw a tapered arm or a path through several joints | Use [`limb`](clothing.md) with a width per node. |
+| Pose the elbow independently and draw across two layers | Animate sibling controls with `pose`. [`deformableLimb`](clothing.md#artist-directed-elbows) reads their positions for SVG or Canvas. |
+
 ## Reusable SVG artwork
 
 You can reuse a fragment containing `id="光"` and `fill="url(#光)"` across actors. The renderer prefixes each item's IDs and local references together. Keep each definition and its uses in the same item, and choose distinct IDs for different definitions within that item.

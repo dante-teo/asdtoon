@@ -1,3 +1,4 @@
+export * from "./deformable.js"
 export * from "./shapes.js"
 export * from "./surfaces.js"
 export * from "./scene.js"

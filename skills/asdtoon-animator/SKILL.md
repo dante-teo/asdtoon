@@ -1,6 +1,6 @@
 ---
 name: asdtoon-animator
-description: Runnable Asdtoon character animation lessons for TypeScript.
+description: Animate TypeScript characters with Asdtoon. Use for character performance, artist-directed elbows, prop contact, layered artwork and frame-by-frame review.
 ---
 
 In a copy of this skill's [examples](examples/package.json) directory run
@@ -9,6 +9,33 @@ In a copy of this skill's [examples](examples/package.json) directory run
 pnpm install --frozen-lockfile
 pnpm lessons
 ```
+
+## Direct elbows and keep both hands on a prop
+
+Run `pnpm build && node dist/contact.js` for the [cup study](examples/contact.ts).
+Edit the [poses and contact points](examples/fixtures/contact.ts).
+Read `output/contact.png` left to right. Lower the cup, adjust both elbows
+without moving the cup, then separate the hands. Compare poses at delivery
+size before inspecting the outlines.
+
+- **Choose the motion model.** For fixed bone lengths, `humanoidRig()` ends
+  `reach("armR", …)` at the wrist. Its default `gripR` sits 13 local units
+  farther along the hand. Check the actual socket on a custom rig. If the
+  grip misses a fixed handle, restage the reach or leave the object in place.
+- **Direct the silhouette.** For cartoon foreshortening, give shoulder,
+  elbow and palm the same parent. Pose the elbow independently. Try moving
+  one elbow in the second beat and check that neither hand slides. Use
+  `deformableLimb({ from, through, to, width, fill, outline })` when the
+  installed SDK exports it. It draws the existing pose. Put `back` below
+  the table and `front` above it, both without a part bone. For Canvas,
+  draw each layer from `strokes(state)` in order with round joins. Set
+  `ctx.lineCap` from each stroke’s `lineCap` to avoid a seam at the bend.
+  The bundled 0.3.2 install uses a continuous `limb()` in one layer.
+- **Transfer the prop.** Attach an upright cup to one grip and check the
+  other against a second contact point. At release, switch to the matching
+  table position. Seek across the boundary in both directions. Check
+  elbow folds, finger opening and prop drift separately. The study uses
+  simple palm markers, so supply finger poses for a close-up.
 
 ## Refine artwork on an existing performance
 

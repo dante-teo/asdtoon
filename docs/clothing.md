@@ -1,6 +1,6 @@
 # Connected geometry and clothing
 
-Use bone names, socket names or a point along a link. Widths are diameters in drawing units, scaled by absolute actor scale. A number means constant width. An array supplies one width per node. Use an array for multiple intermediate joints.
+Use bone names, socket names or a point along a link. Widths are diameters in drawing units, scaled by absolute actor scale. A number means constant width. An array supplies one width per node. For `limb`, use an array for multiple intermediate joints.
 
 ```ts
 import { createCharacter, limb, segments, silhouette, clipped } from "asdtoon"
@@ -60,6 +60,51 @@ actor.wear(
 ```
 
 An outfit replaces its slot for all sampled times. Use a view or procedural art for a scheduled change. Bind weighted vertices in scene coordinates before scheduling motion. [Geometry example](../examples/geometry.ts)
+
+## Artist-directed elbows
+
+Use `deformableLimb` when the drawing can stretch or shorten in projection. The [two-handed cup example](../examples/directed-elbows.ts) lowers the cup, then moves the elbows with both grips stationary. The [shot fixture](../skills/asdtoon-animator/examples/fixtures/contact.ts) also supplies the standalone animator lesson. Run `pnpm build` and `pnpm exec tsx examples/directed-elbows.ts` to generate `output/directed-elbows.svg`.
+
+```ts
+import { createCharacter, deformableLimb } from "asdtoon"
+
+const actor = createCharacter({
+  bones: { shoulder: { x: 40, y: 20 }, elbow: { x: 30, y: 60 }, palm: { x: 70, y: 50 } },
+  sockets: { grip: { bone: "palm" } },
+})
+const arm = deformableLimb({
+  from: "shoulder", through: "elbow", to: "grip",
+  width: 14, fill: "peachpuff", outline: { width: 2, color: "black" },
+})
+actor.parts.upper = { art: arm.back, z: 1 }
+actor.parts.lower = { art: arm.front, z: 3 }
+actor.at(0).pose({ "elbow.x": 48, "elbow.y": 72 }, { duration: 0.5 })
+```
+
+Give all three controls the same parent to move them independently. Each anchor accepts a bone name, a socket name or a point along a link such as `{ from: "shoulder", to: "elbow", at: 0.5 }`. Supply one `through` anchor. It controls the curve, so the painted centerline can round the corner without touching the elbow marker. The stroke ends at `to`. This artwork reads the evaluated pose and leaves bone lengths, reach constraints and sockets alone. For fixed-length contact, see [the wrist and grip example](attachments.md#pick-up-a-cup-and-put-it-back).
+
+Draw both parts in scene space without a part bone. Place a table at z = 2 between the upper arm and the forearm. Use opaque fills. The layers overlap farther up the arm for tight bends. When the upper arm collapses, the front layer draws the whole bend.
+
+Supply a finite positive `width` for the fill diameter. The optional `outline.width` must be finite and nonnegative. Both scale with absolute actor scale. A visible outline adds an inner fold when the bend has room for it. Set `crease: false` to omit the fold. Use `limb` for tapered segments.
+
+The inner edges meet at a distance of `r × cot(angle / 2)` from the elbow, where `r` is the radius to the middle of the outline. The crease fades as that intersection leaves either link. The overlap still accounts for the bend when the crease is disabled.
+
+Canvas hosts can call `arm.strokes(actor.evaluate(t))`. Each of `back` and `front` is an ordered array of strokes. The stroke count can change with the pose. Apply each stroke’s `lineCap` to keep the join flat and the hand rounded. Preserve the order of strokes within a layer, including repeated colors. Draw the intervening artwork between calls for the back and front layers.
+
+```js
+function drawLayer(ctx, lines) {
+  ctx.save()
+  ctx.lineJoin = "round"
+  for (const { d, color, width, lineCap } of lines) {
+    if (!width) continue
+    ctx.lineCap = lineCap
+    ctx.lineWidth = width
+    ctx.strokeStyle = color
+    ctx.stroke(new Path2D(d))
+  }
+  ctx.restore()
+}
+```
 
 ## Foreground boundaries
 

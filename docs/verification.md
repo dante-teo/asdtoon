@@ -16,3 +16,20 @@ The static comment checks use Python 3 and Ruby in addition to Node. Run `node s
 `pnpm test:integration` exercises raster and platform behavior. `pnpm test:e2e "$external_scratch_parent"` needs an existing writable directory outside the checkout, POSIX tools, Ruby, npm and registry access or cached lesson dependencies. For measurements run `pnpm build && pnpm test:performance`. Build and pack share the checkout’s `dist/` directory.
 
 The [0.3.0 benchmarks and packed consumer exercise](https://github.com/dante-teo/asdtoon/blob/2630ed48cf8813dbe49b6ef7f292d4b1c183e0d5/docs/verification.md#historical-verification-of-030) record the workload, environment and observed results.
+
+## Cup contact and elbow layers
+
+Run these checks from the checkout with dependencies installed.
+
+```sh
+pnpm build
+pnpm test tests/cup.ts tests/deformable.ts
+pnpm test:integration tests/integration/pixels.ts
+pnpm exec node --import=tsx examples/cup-sheet.ts
+pnpm exec node --import=tsx examples/directed-elbows.ts
+```
+
+- In `output/cup.svg`, compare frames 59 and 60, then 179 and 180. The green grip ring should sit inside the magenta target at each handoff. The blue wrist remains offset. By frame 216 the hand should have moved away from the stationary cup.
+- In `output/directed-elbows.svg`, compare the last two poses. Both grips and the cup should stay put while the elbows move. Check where the table covers the upper arms and where the forearms cross in front. The pixel tests also cover seams, shortened arms and tight folds.
+
+For the withdrawal after the two-handed pose, run `pnpm lessons` in a [copy of the animator examples](../README.md#character-animation-skill) and open `output/contact.png`. Check the printed renderer name. The pinned SDK runs `limb fallback`, which exercises the handoff with a single layer. A build exporting `deformableLimb` exercises both layers.

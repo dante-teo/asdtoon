@@ -35,6 +35,7 @@ await writeFrame(scene, "probe.svg", 1)
 骨架默认不带图案。肩部与躯干共用外轮廓，前臂独立绘制。用 `depth` 指定双臂的前后关系，手部可选连续或前景模式。切换衣物时保留原骨架和动画。
 
 - [骨架与视图](docs/characters.md) · [几何、衣物和遮挡](docs/clothing.md) · [挂件](docs/attachments.md)
+- [保持臂长，拿杯再松手](docs/attachments.md#pick-up-a-cup-and-put-it-back) · [双手握杯，单独调整手肘](docs/clothing.md#artist-directed-elbows)
 - [动作与覆盖](docs/actions.md) · [面部控制](docs/faces.md) · [轮廓插值](docs/contours.md)
 - [调试](docs/debug.md) · [独立使用示例](examples/consumer.ts)
 

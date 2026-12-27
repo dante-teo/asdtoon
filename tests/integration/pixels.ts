@@ -5,6 +5,7 @@ import {
   createCharacter,
   createScene,
   limb,
+  deformableLimb,
   silhouette,
   segments,
   apply,
@@ -106,4 +107,76 @@ test("trim remains below the wrist at intermediate times and after depth changes
     const finger = apply(a.evaluate(t).world.handL, { x: 0, y: 14 })
     assert.equal(rgb(Math.round(finger.x), Math.round(finger.y)), "ffd2b8")
   }
+})
+
+test("deformable strokes join without a seam and can straddle a foreground layer", () => {
+  const arm = deformableLimb({
+    from: "a",
+    through: "b",
+    to: "c",
+    width: 14,
+    fill: "red",
+    outline: ink,
+  })
+  const actor = createCharacter({
+    bones: { a: { x: 20, y: 10 }, b: { x: 20, y: 70 }, c: { x: 80, y: 70 } },
+    parts: { upper: { art: arm.back }, lower: { art: arm.front, z: 2 } },
+  })
+  const scene = createScene({ width: 100, height: 100 }).add(actor)
+  const joined = pixels(scene.renderSVG(0))
+  for (let y = 10; y <= 70; y++) assert.equal(joined(20, y), "ff0000")
+  actor.parts.panel = {
+    art: '<rect width="100" height="100" fill="blue"/>',
+    z: 1,
+  }
+  const layered = pixels(scene.renderSVG(0))
+
+  for (const y of [10, 30, 36, 44]) assert.equal(layered(20, y), "0000ff")
+  for (const x of [12, 28]) assert.equal(layered(x, 53), "000000")
+  assert.equal(layered(20, 53), "ff0000")
+  assert.equal(layered(65, 70), "ff0000")
+  assert.equal(layered(65, 78), "000000")
+})
+
+test("shortening a straight limb preserves the shoulder interior and rounded tip", () => {
+  const arm = deformableLimb({
+    from: "a",
+    through: "b",
+    to: "c",
+    width: 14,
+    fill: "red",
+    outline: ink,
+  })
+  const actor = createCharacter({
+    bones: { a: { x: 20, y: 20 }, b: { x: 20 }, c: { x: 20, y: 80 } },
+    parts: { upper: { art: arm.back }, lower: { art: arm.front, z: 1 } },
+  })
+  const scene = createScene({ width: 40, height: 100 }).add(actor)
+  for (const length of [0, 0.5, 1, 2, 5, 8, 10, 15, 40, 59.9, 60]) {
+    actor.at(length).pose({ "b.y": 20 + length }, now)
+    const rgb = pixels(scene.renderSVG(length))
+    for (let y = 14; y <= 85; y++) {
+      assert.equal(rgb(20, y), "ff0000", `length ${length}, y ${y}`)
+    }
+    assert.equal(rgb(20, 88), "000000")
+  }
+})
+
+test("a folded forearm does not draw a second crease across the upper arm", () => {
+  const arm = deformableLimb({
+    from: "a",
+    through: "b",
+    to: "c",
+    width: 14,
+    fill: "red",
+    outline: ink,
+    crease: false,
+  })
+  const actor = createCharacter({
+    bones: { a: { x: 30, y: 15 }, b: { x: 30, y: 65 }, c: { x: 55, y: 22 } },
+    parts: { upper: { art: arm.back }, lower: { art: arm.front, z: 2 } },
+  })
+  const scene = createScene({ width: 100, height: 100 }).add(actor)
+  const joined = pixels(scene.renderSVG(0))
+  for (let y = 36; y <= 49; y++) assert.equal(joined(35, y), "ff0000")
 })
