@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.5
 
 - Added [`deformableLimb`](docs/clothing.md#artist-directed-elbows) for independently posed bends, with separate back and front layers for SVG and Canvas. Existing `reach` chains keep their endpoints.
 - Added a [cup pickup and release study](docs/attachments.md#pick-up-a-cup-and-put-it-back) and a two-handed cup lesson in the animator skill. The lesson uses `limb` on SDK versions without `deformableLimb`.
