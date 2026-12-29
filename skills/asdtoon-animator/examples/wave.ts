@@ -11,7 +11,6 @@ const reviewFrames = [0, 8, outwardFrame, inwardFrame, 35, endFrame];
 const ease = (t: number) =>
   (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
 
-// 30 fps reference frames. In screen space +x is right and +y is down.
 export function wavePose(frame: number) {
   const lift = ease(frame / 12) * (1 - ease((frame - 32) / 13));
   const bend = ease(frame / 13) * (1 - ease((frame - 31) / 14));
@@ -23,7 +22,6 @@ export function wavePose(frame: number) {
   const forearm = 80 - 157 * bend + 9 * sweep;
   return {
     "shoulder.angle": upper,
-    // The elbow inherits the upper arm's rotation. The wrist adds follow-through.
     "elbow.angle": forearm - upper,
     "wrist.angle": 17 * sweep - 5 * bend,
     palm: ease((frame - 6) / 7) * (1 - ease((frame - 31) / 6)),
@@ -34,9 +32,7 @@ const skin = "#ffbc88",
   ink = "#302639";
 const wristHalfWidth = 6;
 function hand({ pose }: State) {
-  // Turn from edge-on to palm-out. The thumb and crease show the facing.
   const width = 0.45 + 0.55 * pose.palm;
-  // Keep the base aligned with the forearm as the palm narrows.
   const base = wristHalfWidth / width;
   return `<g transform="rotate(90) scale(${width} 1)" fill="${skin}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round">
     <path d="M${-base} 1 Q-7 -2 -14 -10 C-17 -15 -13 -17 -8 -12 L-10 -23 Q-10 -29 -5 -26 L-3 -17 L-4 -29 Q-2 -34 1 -30 L2 -18 L4 -27 Q8 -30 9 -25 L7 -15 L11 -21 Q16 -23 15 -18 L10 -6 Q8 1 ${base} 1"/>
@@ -97,7 +93,6 @@ for (const t of times.slice(13, 32)) {
 const outward = actor.evaluate(times[outwardFrame]).points;
 const inward = actor.evaluate(times[inwardFrame]).points;
 assert.deepEqual(outward.elbow, inward.elbow);
-// Clear the wrist by at least half its width on each side in this drawing.
 assert(outward.tip.x - outward.wrist.x > wristHalfWidth);
 assert(inward.wrist.x - inward.tip.x > wristHalfWidth);
 assert.deepEqual(

@@ -23,17 +23,21 @@ Run `pnpm build && node dist/wave.js`. Read the two rows in order at
 30 fps reference frames 0, 8, 18, 25, 35 and 45.
 
 - **Stage the elbow.** In `wavePose`, lift the upper arm and bend the
-  forearm separately. The elbow stays out and slightly below the shoulder
+  forearm separately. Screen y increases downward. The elbow inherits
+  the upper arm’s rotation, so subtract the upper arm angle from the
+  desired forearm angle. The elbow stays out and slightly below the shoulder
   during the greeting. With `reach`, check the bend side even when the
   wrist hits its target.
 - **Compare frames 18 and 25.** The elbow stays put while the fingertips
-  swing to opposite sides of the wrist. Set the wrist's `17 * sweep`
-  contribution to zero and rerun the study. The fingertip check should
+  swing to opposite sides of the wrist. In this drawing, the tip should
+  clear the wrist center by more than half the wrist width on both sides.
+  Set the wrist's `17 * sweep` contribution to zero and rerun the study. The fingertip check should
   catch the shorter inward swing before the lesson writes a new PNG.
   Restore the sweep and rerun to refresh the sheet.
 - **Show the palm.** Watch the thumb, spread fingers and crease as the
-  hand turns toward the viewer, then narrows on the way down. Check at
-  delivery size. A round marker hides the turn.
+  hand turns toward the viewer, then narrows on the way down. The hand
+  path divides its base width by the palm scale to keep the wrist joint
+  aligned. Check at delivery size. A round marker hides the turn.
 
 ## Direct elbows and keep both hands on a prop
 
