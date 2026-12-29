@@ -8,6 +8,8 @@ A TypeScript SDK for frame-addressable 2D animation. Sample joints and numeric c
 
 Install the animation lessons in your agent project with `pnpm dlx skills install dante-teo/asdtoon --skill asdtoon-animator`. Copy the installed skill’s `examples/` directory, then run `pnpm install --frozen-lockfile` and `pnpm lessons` there to generate the reference sheets.
 
+For hand animation, [compare the two studies](docs/verification.md#review-the-wave-and-cup-studies). In `output/wave.png`, watch the elbow, wrist and palm as the hand waves. In `output/contact.png`, follow both grips as the cup lands and the hands let go.
+
 ## Quick start
 
 Use Node 22+ in an ESM project. Install the SDK with `pnpm add asdtoon` and install tools with `pnpm add -D typescript tsx @types/node`. Save as `probe.mts` and run `pnpm exec tsx probe.mts`.

@@ -32,7 +32,14 @@ pnpm exec node --import=tsx examples/directed-elbows.ts
 - In `output/cup.svg`, compare frames 59 and 60, then 179 and 180. The green grip ring should sit inside the magenta target at each handoff. The blue wrist remains offset. By frame 216 the hand should have moved away from the stationary cup.
 - In `output/directed-elbows.svg`, compare the last two poses. Both grips and the cup should stay put while the elbows move. Check where the table covers the upper arms and where the forearms cross in front. The pixel tests also cover seams, shortened arms and tight folds.
 
-For the withdrawal after the two-handed pose, run `pnpm lessons` in a [copy of the animator examples](../README.md#character-animation-skill) and open `output/contact.png`. Check the printed renderer name. The pinned SDK runs `limb fallback`, which exercises the handoff with a single layer. A build exporting `deformableLimb` exercises both layers.
+## Review the wave and cup studies
+
+Run `pnpm lessons` in a [copy of the animator examples](../README.md#character-animation-skill). Read each sheet left to right, top row first.
+
+- **Wave** (`output/wave.png`). Compare the top-right and bottom-left poses (frames 18 and 25 at 30 fps). The elbow stays put while the fingertips swing from one side of the wrist to the other. The lesson checks the fingertip position and the palm control. At delivery size, check that the thumb and crease make the open palm easy to recognize.
+- **Cup** (`output/contact.png`). Compare the same two cells. The cup lands at 1 s and the hands release at 1.5 s. The elbows move while both grips stay fixed. In the last two cells, the hands withdraw and the cup stays on the table.
+
+For the cup, check the printed renderer name. The pinned SDK runs `limb fallback`, which exercises the handoff with a single layer. A build exporting `deformableLimb` exercises both layers.
 
 ## Writing and grip contact
 

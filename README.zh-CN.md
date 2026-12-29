@@ -8,6 +8,8 @@
 
 在智能体项目中运行 `pnpm dlx skills install dante-teo/asdtoon --skill asdtoon-animator` 安装动画示例。复制已安装技能的 `examples/` 目录，在副本中运行 `pnpm install --frozen-lockfile` 和 `pnpm lessons` 生成对照图。
 
+练习手部动作时，可以[对照两组示例](docs/verification.md#review-the-wave-and-cup-studies)。看 `output/wave.png` 时，留意招手时的肘部位置、手腕摆动和掌心朝向。看 `output/contact.png` 时，跟踪双手的握点，分清杯子落桌和双手松开的时刻。
+
 ## 快速开始
 
 在 Node 22+ 的 ESM 项目里执行 `pnpm add asdtoon` 和 `pnpm add -D typescript tsx @types/node`。将下面的代码保存为 `probe.mts`，运行 `pnpm exec tsx probe.mts`。

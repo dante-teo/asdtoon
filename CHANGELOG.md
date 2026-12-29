@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a runnable wave to the animator skill. [Compare the wave and cup studies](docs/verification.md#review-the-wave-and-cup-studies) to check wrist movement, palm orientation and prop contact.
+
 ## 0.3.6
 
 - Two-link chains can now end at a grip socket. Existing humanoid arm chains still end at the wrist. Each active reach in `inspect(t).goals` reports the endpoint name, final position and distance to the target.
