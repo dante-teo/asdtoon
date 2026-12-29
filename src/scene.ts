@@ -1,5 +1,4 @@
 import { Character } from "./character.js"
-import { draw, placed } from "./art.js"
 import { type State } from "./rig.js"
 import { seconds, type Time } from "./time.js"
 export interface Size {
@@ -82,13 +81,7 @@ export class Scene {
         let art: string
         if (item instanceof Character) {
           const state = scene.actors[index++]
-          art = item
-            .layers(state)
-            .map(({ art, matrix }) => {
-              const svg = draw(art, state)
-              return matrix ? placed(matrix, svg) : svg
-            })
-            .join("")
+          art = item.drawParts(state)
         } else art = typeof item === "string" ? item : item(scene)
         return scopeIds(art, idPrefix + "asd" + i + "_")
       })

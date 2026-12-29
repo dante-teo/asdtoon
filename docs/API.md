@@ -11,6 +11,8 @@ The [public consumer](../examples/consumer.ts) builds a rig, attaches art and sc
 | Goal | API |
 | --- | --- |
 | Move a fixed-length arm to a target | Use `reach` with the chain endpoint. The default humanoid `armR` ends at the wrist. See [wrist and grip distances](attachments.md#wrist-and-grip-distances). |
+| Reach with a grip or follow a stroke | Set the chain end to a socket. [Surface contact](attachments.md#writing-on-a-moving-page) uses `surfaceStroke` and `inspect(t).goals`. |
+| [Isolate artwork](debug.md#isolate-a-drawing-layer) | `actor.drawParts(actor.evaluate(t), ["right", "fingers"])` returns a scene-space SVG fragment in resolved depth order. Include any shared definitions the selected parts reference. |
 | Carry a prop | Use [`attach`](attachments.md) on a grip socket. Choose `orientation: "world"` to keep a cup upright. |
 | Draw a tapered arm or a path through several joints | Use [`limb`](clothing.md) with a width per node. |
 | Pose the elbow independently and draw across two layers | Animate sibling controls with `pose`. [`deformableLimb`](clothing.md#artist-directed-elbows) reads their positions for SVG or Canvas. |

@@ -215,10 +215,13 @@ export function validateRig(rig: Rig) {
       throw Error("Invalid socket " + name)
   }
   for (const [name, c] of Object.entries(rig.chains ?? {})) {
+    const socket = rig.sockets?.[c.end]
+    const end = socket?.bone ?? c.end
+    const onLower = socket && end === c.lower
     if (
       !done.has(c.upper) ||
       rig.bones[c.lower]?.parent !== c.upper ||
-      rig.bones[c.end]?.parent !== c.lower
+      (!onLower && rig.bones[end]?.parent !== c.lower)
     )
       throw Error("Invalid two-link chain " + name)
   }

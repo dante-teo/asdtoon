@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Two-link chains can now end at a grip socket. Existing humanoid arm chains still end at the wrist. Each active reach in `inspect(t).goals` reports the endpoint name, final position and distance to the target.
+- Added [`surfaceStroke`](docs/attachments.md#writing-on-a-moving-page) to drive a tool and its ink from one timed path on a moving surface.
+- Added [`drawParts`](docs/debug.md#isolate-a-drawing-layer) to render selected character parts as an SVG fragment in scene coordinates.
+
 ## 0.3.5
 
 - Added [`deformableLimb`](docs/clothing.md#artist-directed-elbows) for independently posed bends, with separate back and front layers for SVG and Canvas. Existing `reach` chains keep their endpoints.

@@ -33,3 +33,38 @@ pnpm exec node --import=tsx examples/directed-elbows.ts
 - In `output/directed-elbows.svg`, compare the last two poses. Both grips and the cup should stay put while the elbows move. Check where the table covers the upper arms and where the forearms cross in front. The pixel tests also cover seams, shortened arms and tight folds.
 
 For the withdrawal after the two-handed pose, run `pnpm lessons` in a [copy of the animator examples](../README.md#character-animation-skill) and open `output/contact.png`. Check the printed renderer name. The pinned SDK runs `limb fallback`, which exercises the handoff with a single layer. A build exporting `deformableLimb` exercises both layers.
+
+## Writing and grip contact
+
+Run these checks from the checkout. The fast test samples 121 times in reverse order, checking both grips and the transformed tip against the ink. The integration test rasterizes the right arm and pencil separately at 25 times. Keep Resvg imports under `tests/integration/` so the fast suite stays independent of the native renderer.
+
+```sh
+node scripts/check-test-boundaries.mjs
+pnpm test tests/writing.ts
+pnpm test:integration tests/integration/writing.ts
+```
+
+To compare the full shot with the isolated writing hand, build the SDK and run the following command. It prints a fresh temporary directory containing two SVG files at the same scale and time.
+
+```sh
+pnpm build
+pnpm exec node --import=tsx --input-type=module <<'JS'
+import { mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createScene } from "asdtoon"
+import { writingShot } from "./examples/writing.ts"
+
+const dir = mkdtempSync(join(tmpdir(), "asdtoon-writing-"))
+const { actor, scene } = writingShot()
+const { width, height } = scene.options
+const t = 0.75
+const arm = actor.drawParts(actor.evaluate(t), ["right", "pencil", "fingers"])
+const isolated = createScene({ width, height }).add(arm)
+writeFileSync(join(dir, "scene.svg"), scene.renderSVG(t))
+writeFileSync(join(dir, "arm.svg"), isolated.renderSVG(t))
+console.log(dir)
+JS
+```
+
+Check that the index finger covers the shaft and the pencil tip meets the end of the ink in `scene.svg`. In `arm.svg`, the left arm, desk and paper should be absent. See [grip diagnostics](debug.md#check-a-grip) if the tip drifts.

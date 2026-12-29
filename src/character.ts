@@ -1,3 +1,4 @@
+import { draw, placed } from "./art.js"
 import { Envelope, order, type EnvelopeOptions } from "./envelope.js"
 import { Direction } from "./direction.js"
 import {
@@ -206,6 +207,18 @@ export class Character<D extends Design = Design> {
       (t) => this.evaluate(t),
     )
   }
+  drawParts(state: State, names?: readonly string[]) {
+    const layers = this.layers(state)
+    const selected = names
+      ? layers.filter(({ name }) => names.includes(name))
+      : layers
+    return selected
+      .map(({ art, matrix }) => {
+        const svg = draw(art, state)
+        return matrix ? placed(matrix, svg) : svg
+      })
+      .join("")
+  }
   constrain(
     t: number,
     target: Target,
@@ -348,10 +361,15 @@ export class Character<D extends Design = Design> {
     const { pose, clips } = traceTimeline(this.track, time)
     const input = this.poseAt(time, pose)
     const { active, state, constrained, overrides } = this.solve(time, input)
-    const base = evaluate(this.rig(time), input, time).pose
-    const goals = active.flatMap((c) =>
-      c.name === undefined ? [] : [{ ...c, name: c.name }],
-    )
+    const rig = this.rig(time)
+    const base = evaluate(rig, input, time).pose
+    const goals = active.flatMap((c) => {
+      if (c.name === undefined) return []
+      const end = rig.chains![c.name].end
+      const actual = state.points[end]
+      const gap = Math.hypot(actual.x - c.target.x, actual.y - c.target.y)
+      return [{ ...c, name: c.name, end, actual, gap }]
+    })
     const looks = active.filter((c) => c.name === undefined)
     return {
       state,

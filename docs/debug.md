@@ -19,6 +19,20 @@ Use `explain` to identify which edit wins on a channel. Use `inspect` when the p
 
 For frame-specific overlays, trails and paired measurements, [generate the M2 evidence bundle](m2/README.md#generate-the-m2-evidence-bundle).
 
+## Check a grip
+
+During a hold, find the active reach by chain name in `actor.inspect(t).goals`. An absent goal means there is no active reach for that chain. For each active reach, `end` names the bone or socket, `actual` gives its final scene position, and `gap` measures its distance from `target` after overrides.
+
+- **The gap grows.** Check the goal weight first. A fade allows separation. At full weight, check joint limits, target distance, other reaches on the same arm and later bone overrides.
+- **The gap is small but the pen misses.** Check whether `end` names the wrist or the grip. Then compare `apply(matrices.pen, tip)` with the [stroke contact](attachments.md#writing-on-a-moving-page). A different angle, attachment offset or inherited scale can move the tip while the grip stays put.
+- **Both measurements pass but the drawing looks wrong.** Inspect elbow placement, finger artwork and the order of the layers around the prop.
+
+## Isolate a drawing layer
+
+In the [writing shot](../examples/writing.ts), `actor.drawParts(actor.evaluate(t), ["right", "pencil", "fingers"])` returns an SVG fragment with the arm, pencil and fingers in their resolved depth order. Names select parts, so changing the order of the list leaves the overlap unchanged. Use `actor.inspect(t).order` to find available names. An empty list draws nothing and omitting the list draws all visible character parts.
+
+The fragment already includes scene transforms. Add it directly to a transparent scene with the original dimensions. Include any separate parts supplying referenced SVG definitions. The page and desk edge are separate scene items and stay outside the fragment. [Render the isolated shot](verification.md#writing-and-grip-contact) to check for stray pixels.
+
 ## Scan a hold
 
 After `pnpm build`, run this from the checkout in a directory with no existing draft.svg or fixed.svg. The [telescoping robot](../examples/contact.ts) reaches for an orange weight, carries it during [1, 2) seconds and retracts with a deliberate wrist snap.
