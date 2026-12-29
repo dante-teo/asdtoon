@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.6
 
 - Two-link chains can now end at a grip socket. Existing humanoid arm chains still end at the wrist. Each active reach in `inspect(t).goals` reports the endpoint name, final position and distance to the target.
 - Added [`surfaceStroke`](docs/attachments.md#writing-on-a-moving-page) to drive a tool and its ink from one timed path on a moving surface.
