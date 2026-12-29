@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.7
 
 - Added a runnable wave to the animator skill. [Compare the wave and cup studies](docs/verification.md#review-the-wave-and-cup-studies) to check wrist movement, palm orientation and prop contact.
 
