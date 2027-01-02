@@ -6,6 +6,10 @@ A TypeScript studio for frame-addressable ASDTOON animation. Each production is 
 
 Run `brew install dante-teo/tap/asd2d`. Homebrew supplies Node and FFmpeg. The studio bundles its SDK and native renderer. Run `brew upgrade dante-teo/tap/asd2d` for updates.
 
+## Offline guides
+
+Run `asd2d skills` from any directory to list the bundled guides. Read multiple topics in order with `asd2d skills scenes shots`. Search with `asd2d skills --search "grip socket"` or query `asd2d skills api --json`. The studio and animator guides are available as `asd2d skills asd2d asdtoon-animator`. No project, network connection or skill installation is needed. Use `asd2d skills helpers` for the public signatures. With `--json`, the index returns topics and workflows, one topic returns a guide, multiple topics return an ordered array, and a search returns the query and up to 24 matches.
+
 ## First production
 
 ASD2D is a Node 22.18+ CLI. In a built workspace, run the examples from the repository root and replace `asd2d` with `pnpm --silent asd2d` to keep machine-readable output clean. In a package with ASD2D installed locally, use `pnpm exec asd2d`. The CLI supplies the runtime. For editor types, keep the production under a package that can resolve `asd2d`.
@@ -19,13 +23,15 @@ asd2d review Intro.asd2d --shot hello --frames 1,12,24,48
 asd2d render Intro.asd2d --shot hello --opencut --svg --out output --progress --json
 ```
 
+Run `asd2d doctor --json` in the same shell you use for rendering. If the runtime or native renderer fails to load, the command exits with status 1 and writes a JSON error to stderr. You can still browse `asd2d skills`. On success, check `ffmpeg` separately before exporting a movie. A value of `false` means `ffmpeg -hide_banner -encoders` failed. The `videoToolbox` field indicates whether that list includes `h264_videotoolbox`.
+
 For Live Preview, run `asd2d preview Intro.asd2d --shot hello --interactive` and open the printed URL. Edit `shots/hello/move.ts` to change the ball’s path. Stop the server with Ctrl+C.
 
 Only execute trusted projects. Inspect and validate read metadata without executing project code. They check IDs, filenames, ranges, dependencies and cycles. They do not type-check TypeScript. Run `pnpm exec tsc -p Intro.asd2d` with TypeScript and ASD2D available to the project. Preview, review, benchmark and render run local code with your permissions. Use pure callbacks and explicit seeds. Keep network access, external files and wall clocks out of sampling.
 
 ## Project model
 
-See [Signal](examples/Signal.asd2d) for a working cast, prop and gesture. `project.json` version 1 declares name and defaults for width, height and integer fps. Each resource lives at `<kind>s/<id>/<kind>.json` and has a lowercase ID beginning with a letter. Use lowercase letters, digits, underscores and hyphens. List direct dependencies in `uses` as `kind:id`. The shot's scene is implicit. Declare each cross-resource import in the importing resource’s own `uses`, even when the scene already lists that dependency.
+See [Signal](examples/Signal.asd2d) for a working cast, prop and gesture. [Sunstep](examples/Sunstep.asd2d/README.md) demonstrates a custom SVG dancer with planted feet, camera movement and spring-driven hair. `project.json` version 1 declares name and defaults for width, height and integer fps. Each resource lives at `<kind>s/<id>/<kind>.json` and has a lowercase ID beginning with a letter. Use lowercase letters, digits, underscores and hyphens. List direct dependencies in `uses` as `kind:id`. The shot's scene is implicit. Declare each cross-resource import in the importing resource’s own `uses`, even when the scene already lists that dependency.
 
 | Resource | Manifest field | Default export |
 | --- | --- | --- |
@@ -61,6 +67,8 @@ If a character imports a prop, put the reference in the **character’s** manife
 
 ## Directing a shot
 
+### Scenes
+
 Set up the imported pilot once in `Intro.asd2d/scenes/portrait/setup.ts`. The scene declares the pilot in `uses` and receives its dependencies through the pilot’s manifest. Schedule cues in seconds.
 
 ```ts
@@ -73,6 +81,8 @@ export default scene(({ use, params }) => {
   return { lead }
 })
 ```
+
+### Shots
 
 For a two-second take at 24 fps, save this as `shots/close/shot.json`.
 
@@ -110,8 +120,13 @@ Map values are characters, trusted SVG strings or SDK scene art callbacks. Retur
 
 ## Preview and rendering
 
+### Review
+
 - Live Preview binds to loopback. Space plays or pauses, arrow keys step, and dragging seeks. A file change recompiles the project and clears the 48-frame memory cache. Errors appear in the viewer. Playback skips late display frames to follow the shot clock. Offline renders sample every requested frame.
 - `preview` defaults to first, middle and last at 50%. Select `--frames 1,4:10,24`, `--frame 7` or `--scale 100`. `review` compares two independent native renders in opposite order, returning exit 2 on pixel-file differences. `benchmark` disables disk caching and publishing. The report separates setup time from frame processing. Each frame reports sampling, rasterization or cache loading, and writes. Rasterization includes PNG encoding.
+
+### Render
+
 - `render` defaults to a full numbered PNG sequence for every shot. Limit with `--shot`. `verify PATH/manifest.json` checks contiguous frame numbering, PNG headers and SHA-256. Sparse selections have kind `samples` and cannot be verified as a sequence.
 - The CPU renderer uses resvg through its native asynchronous API, with up to four in-flight frames by default. Adjust `--jobs` for memory pressure. The browser only displays PNGs. This retains the same SVG path used by SDK pixel tests and Office Tour. Supported features follow resvg. Use paths for lettering or declare local TTF, OTF or TTC assets in uses. System font discovery is disabled for reproducibility. Embed PNG, JPEG and SVG images through `asset("asset:logo")` as an xlink:href data URI.
 - Each run evaluates the shot and reuses raster results by SVG content, embedded images, declared fonts and renderer settings. This catches changed pixels even in helpers and preserves identical frames across shots. Use `--fresh` to bypass reads. Cache records live beside the project in `NAME.asd2d.cache`. `prune PROJECT` previews removal of entries unreferenced by the last complete render of each current shot. `--all` includes those entries. Add `--apply` while idle to delete. Deliveries are independent and never pruned.

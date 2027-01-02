@@ -3,21 +3,20 @@ import { parseArgs } from "node:util";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
-  pack,
-  review,
-  importResource,
-  add,
-  init,
-  inspect,
-  loadProject,
-  live,
-  prune,
-  render,
-  verify,
   kinds,
   integer,
-} from "./studio.js";
-const help = `asd2d init PROJECT.asd2d [--empty]
+  init,
+  loadProject,
+  inspect,
+  add,
+  pack,
+  importResource,
+} from "./project.js";
+import { skills, usage } from "./skills.js";
+const help = `Agents, run asd2d skills first for offline guides and examples.
+
+${usage}
+asd2d init PROJECT.asd2d [--empty]
 asd2d add PROJECT KIND ID [--scene ID] [--uses ref,ref] [--source FILE]
   KIND = ${kinds.join("|")}
 asd2d import PROJECT --source LIBRARY.asd2d --ref kind:id
@@ -29,7 +28,7 @@ asd2d render PROJECT [--shot ID] [--frame N | --frames A:B] [--out DIR] [--seque
 asd2d review PROJECT --shot ID [--frames 1,12,24]
 asd2d benchmark PROJECT --shot ID [--scale PERCENT]
 asd2d verify manifest.json | prune PROJECT [--apply] [--all]
-asd2d doctor | skills [--search WORD] | --version
+asd2d doctor | --version
 All commands support --json. Only evaluate trusted projects.`;
 const options = {
   help: { type: "boolean" },
@@ -72,19 +71,21 @@ function print(value: unknown) {
 async function main() {
   const {
     values: v,
-    positionals: [command, path, kind, id],
+    positionals: [command, ...args],
   } = parseArgs({ options, allowPositionals: true });
-  const version = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-  ).version;
-  if (v.version) return print(version);
+  const version = () =>
+    JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    ).version;
+  if (v.version) return print(version());
   if (!command || v.help || command === "help") return print(help);
   if (command === "doctor") {
+    await import("./runtime.js");
     const ff = spawnSync("ffmpeg", ["-hide_banner", "-encoders"], {
       encoding: "utf8",
     });
     return print({
-      version,
+      version: version(),
       node: process.version,
       platform: process.platform,
       arch: process.arch,
@@ -94,24 +95,15 @@ async function main() {
     });
   }
   if (command === "skills") {
-    const guide = readFileSync(
-      new URL("../skills/asd2d/SKILL.md", import.meta.url),
-      "utf8",
-    );
-    return print(
-      v.search
-        ? guide
-            .split("\n")
-            .filter((line) =>
-              line.toLowerCase().includes(v.search!.toLowerCase()),
-            )
-            .join("\n")
-        : guide,
-    );
+    if (Object.keys(v).some((key) => key !== "search" && key !== "json"))
+      throw Error(usage);
+    return print(skills(args, v.search, json));
   }
+  const [path, kind, id] = args;
   if (!path) throw Error(help);
   if (command === "init") return print(init(path, !!v.empty));
-  if (command === "verify") return print(verify(path));
+  if (command === "verify")
+    return print((await import("./delivery.js")).verify(path));
   const p = loadProject(path);
   if (command === "import") {
     if (!v.source || !v.ref)
@@ -135,6 +127,7 @@ async function main() {
       }),
     );
   }
+  const { review, live, prune, render } = await import("./studio.js");
   if (command === "prune") return print(prune(p, !!v.apply, !!v.all));
   if (!["render", "benchmark", "review", "preview", "live"].includes(command))
     throw Error(help);

@@ -254,3 +254,31 @@ export class Timeline {
     return p
   }
 }
+
+export function springTrack(
+  targets: readonly number[],
+  fps: number,
+  { damping = 9, frequency = 16 } = {},
+): number[] {
+  if (![fps, damping, frequency].every((n) => Number.isFinite(n) && n > 0))
+    throw Error("Expected positive finite spring parameters and frame rate")
+  if (!targets.every(Number.isFinite)) throw Error("Invalid spring target")
+  const decay = Math.exp(-damping / fps)
+  const phase = frequency / fps
+  const cos = decay * Math.cos(phase)
+  const sin = (decay * Math.sin(phase)) / frequency
+  const stiffness = damping ** 2 + frequency ** 2
+  let position = targets[0]
+  let velocity = 0
+  return targets.map((target, i) => {
+    if (!i) return target
+    const previous = targets[i - 1]
+    const speed = (target - previous) * fps
+    const lag = (2 * damping * speed) / stiffness
+    const x = position - previous + lag
+    const v = velocity - speed
+    position = target - lag + x * cos + (v + damping * x) * sin
+    velocity = speed + v * cos - (stiffness * x + damping * v) * sin
+    return position
+  })
+}

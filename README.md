@@ -1,13 +1,20 @@
-# ASDTOON + ASD2D
+# ASD2D
 
-[简体中文](README.zh-CN.md) · [SDK API](packages/asdtoon/docs/API.md) · [Studio guide](packages/asd2d/README.md) · [Signal project](packages/asd2d/examples/Signal.asd2d)
+English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp; | &nbsp; [Studio guide](packages/asd2d/README.md) · [Examples](packages/asd2d/examples)
 
-| Package | Use it for |
-| --- | --- |
-| [asdtoon](packages/asdtoon) | Dependency-free TypeScript animation, custom rigs, character direction, constraints, layers, SVG and numeric sampling. Portable to web and non-browser hosts. |
-| [asd2d](packages/asd2d) | Portable productions, reusable cast, shot direction, live playback, native rasterization, incremental delivery and OpenCut/ASD3D handoff. |
+**ASD2D is a 2D animation studio for TypeScript.** Draw a character in SVG, choreograph a shot in code, and scrub through it in your browser. Render the same shot from the command line as a video or a transparent PNG sequence.
 
-## Install ASD2D on Apple silicon
+## Sunstep
+
+[![Sunstep animation excerpt showing the dancer turning and kicking on a tree-lined walkway](docs/media/sunstep.gif)](docs/media/sunstep.mp4)
+
+**[Watch Sunstep with sound](docs/media/sunstep.mp4)** · 18.3 seconds · 1080 × 1920 · 24 fps · [Open the project](packages/asd2d/examples/Sunstep.asd2d)
+
+Watch the shoulders turn ahead of the hips and the supporting foot stay planted as the camera moves. The [dancer](packages/asd2d/examples/Sunstep.asd2d/characters/dancer/index.ts) is drawn from SVG paths. The [choreography](packages/asd2d/examples/Sunstep.asd2d/shots/freestyle/move.ts) combines hand-authored poses with [tracked joint directions](packages/asd2d/examples/Sunstep.asd2d/shots/freestyle/tracking.ts). The project renders without source footage. Audio was added after rendering.
+
+## Create your first animation
+
+On a Mac with Apple silicon, install ASD2D with Homebrew. It includes the animation runtime and pulls in Node and FFmpeg.
 
 ```sh
 brew install dante-teo/tap/asd2d
@@ -16,36 +23,54 @@ asd2d init Intro.asd2d
 asd2d preview Intro.asd2d --shot hello --interactive
 ```
 
-Homebrew provides Node and FFmpeg. The studio includes the matching ASDTOON runtime. Use `brew upgrade dante-teo/tap/asd2d` for updates.
+Open the local URL printed in the terminal. Press Space to play or use the arrow keys to step through the shot. Edit `Intro.asd2d/shots/hello/move.ts` to change the ball’s path. Stop the preview with Ctrl+C.
 
-## Develop from source
+An `.asd2d` project is a folder you can put in version control. Keep characters and actions reusable across shots, and give each shot its own timing and camera moves. Preview and rendering execute TypeScript, so only run projects you trust.
 
-Use the Node and pnpm versions in `.nvmrc` and `package.json`. Run from this directory.
+## Offline guides
+
+Run `asd2d skills` from any directory to browse the built-in guides. No project or separate skill installation is needed. In this checkout, use `pnpm asd2d skills` after building.
+
+```sh
+asd2d skills
+asd2d skills scenes shots
+asd2d skills animator
+asd2d skills --search retargetMotion --json
+```
+
+If `asd2d doctor --json` fails to load the renderer, you can still read `asd2d skills start` for setup help. If it reports `"ffmpeg":false`, check that `ffmpeg -encoders` runs in the same terminal before exporting a movie.
+
+## Run Sunstep from source
+
+Use the Node and pnpm versions in [.nvmrc](.nvmrc) and [package.json](package.json). Run these commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm asd2d doctor --json
-pnpm asd2d preview packages/asd2d/examples/Signal.asd2d --shot welcome --interactive
+project=packages/asd2d/examples/Sunstep.asd2d
+pnpm asd2d preview "$project" --shot freestyle --interactive
 ```
 
-Open the printed loopback URL. Press Space to play, use the arrow keys to step through frames, and stop the server with Ctrl+C. For a first edit, change the timing in [greet](packages/asd2d/examples/Signal.asd2d/actions/greet/index.ts) and scrub the result. Only run trusted productions.
+Pause at frame 188 to inspect the kick. For a smaller first edit, try changing the [greeting](packages/asd2d/examples/Signal.asd2d/actions/greet/index.ts) in [Signal](packages/asd2d/examples/Signal.asd2d).
 
-## Render the example
+### Review and export
 
-ASD2D runs as a Node CLI. ASDTOON samples the scene as SVG, native resvg rasterizes each frame, and optional FFmpeg encodes the PNGs into a movie. Only interactive preview needs a browser.
+After stopping the preview, run these commands in the same shell.
 
 ```sh
-project=packages/asd2d/examples/Signal.asd2d
-pnpm asd2d review "$project" --shot welcome --frames 1,24,48 --json
-pnpm asd2d render "$project" --shot welcome --out output/signal --opencut
+pnpm asd2d review "$project" --shot freestyle --frames 1,97,188,440 --json
+pnpm asd2d render "$project" --shot freestyle --out output/sunstep --movie mp4
 ```
 
-The second command writes 48 transparent PNGs at 24 fps and an OpenCut edit. Add `--movie mp4` for a review copy or `--movie prores` for a movie with alpha. Use the returned `dir` to find the new take. See [delivery](packages/asd2d/README.md#delivery) for exact frame mapping and ASD3D plates.
+`review` checks that the selected frames render consistently when sampled in either order. `render` writes 440 PNGs and a silent MP4 to a new directory under `output/sunstep`. Look for `dir` in the result. Rendering runs without a browser.
 
-## Choose a package
+For transparent video, use `--movie prores` with a transparent scene. Add `--opencut` to generate an edit. The [delivery guide](packages/asd2d/README.md#delivery) covers frame numbering, OpenCut and ASD3D background plates.
 
-For standalone applications, install only `asdtoon`. Existing SDK imports, including `asdtoon/debug`, `asdtoon/node` and `asdtoon/contours`, are unchanged. SDK docs, changelog, examples, audit, tests and the [animator skill](packages/asdtoon/skills/asdtoon-animator) moved under `packages/asdtoon`. The [studio skill](packages/asd2d/skills/asd2d) is also available through `pnpm asd2d skills`.
+## Build with the SDK
+
+ASD2D uses [ASDTOON](packages/asdtoon) for rigging, animation and SVG generation. If you want to embed animation in your own app, install the standalone TypeScript SDK with `pnpm add asdtoon`. It has no runtime dependencies.
+
+[SDK API](packages/asdtoon/docs/API.md) · [Studio skill](packages/asd2d/skills/asd2d) · [Animator skill](packages/asdtoon/skills/asdtoon-animator)
 
 ## Development and delivery
 

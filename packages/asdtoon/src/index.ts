@@ -8,6 +8,7 @@ export {
   linear,
   smooth,
   spring,
+  springTrack,
   clamp,
   blend,
   seconds,
@@ -31,3 +32,6 @@ export * from "./face.js"
 export { mount, type Outfit, type Attachment, type Part } from "./layers.js"
 export { Direction, expressions } from "./direction.js"
 export * from "./contact.js"
+
+export * from "./turn.js"
+export * from "./retarget.js"

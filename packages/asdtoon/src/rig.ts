@@ -1,3 +1,4 @@
+import { boneOrder, wrap } from "./bones.js"
 import { clamp, type Pose } from "./time.js"
 export type Point = { x: number; y: number }
 export type Matrix = [number, number, number, number, number, number]
@@ -80,7 +81,6 @@ export type State = {
   points: Record<string, Point>
   time: number
 }
-const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
 function jointDelta(current: number, delta: number, limits?: [number, number]) {
   const step = wrap(delta)
   if (!limits) return step
@@ -182,35 +182,10 @@ export function evaluate(
 }
 
 export function validateRig(rig: Rig) {
-  const done = new Set<string>(),
-    pending = new Set<string>()
-  function visit(n: string) {
-    if (done.has(n)) return
-    if (!n || !Object.hasOwn(rig.bones, n)) throw Error("Unknown bone " + n)
-    if (pending.has(n)) throw Error("Cyclic bone " + n)
-    pending.add(n)
-    const b = rig.bones[n]
-    if (b.parent !== undefined) visit(b.parent)
-    if (
-      ![
-        b.x ?? 0,
-        b.y ?? 0,
-        b.angle ?? 0,
-        b.scale ?? 1,
-        b.pivot?.x ?? 0,
-        b.pivot?.y ?? 0,
-        ...(b.limits ?? []),
-      ].every(Number.isFinite) ||
-      (b.limits && b.limits[0] > b.limits[1])
-    )
-      throw Error("Invalid transform or limits for " + n)
-    pending.delete(n)
-    done.add(n)
-  }
-  for (const n of Object.keys(rig.bones)) visit(n)
+  const done = boneOrder(rig)
   for (const [name, s] of Object.entries(rig.sockets ?? {})) {
     if (done.has(name)) throw Error("Socket conflicts with bone " + name)
-    visit(s.bone)
+    if (!done.has(s.bone)) throw Error("Unknown bone " + s.bone)
     if (s.point && ![s.point.x, s.point.y].every(Number.isFinite))
       throw Error("Invalid socket " + name)
   }

@@ -22,12 +22,13 @@
   "files": [
     "dist",
     "examples/Signal.asd2d",
+    "examples/Sunstep.asd2d",
     "skills",
     "web"
   ],
   "scripts": {
-    "build": "tsc",
-    "test": "tsc -p examples/Signal.asd2d && node --test tests/*.test.mjs",
+    "build": "tsc && node scripts/bundle-skills.mjs",
+    "test": "tsc -p examples/Signal.asd2d && tsc -p examples/Sunstep.asd2d && node --test tests/*.test.mjs",
     "prepack": "pnpm build",
     "bench": "node tests/performance.mjs"
   },

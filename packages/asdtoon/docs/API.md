@@ -42,3 +42,21 @@ console.log([17, 18, 19].map((n) => track.at(frames(n)).flash))
 The flash values at frames 17 through 19 are `[0, 1, 0]`.
 
 Independent movement can occupy an additive layer. A held replacement captures the earlier pose at its start. A temporary numeric clip includes its end instant. Constraint and override envelopes use their own timed holds and releases. [Actions and interruptions](actions.md)
+
+### Secondary motion
+
+`springTrack(targets, fps, { damping: 9, frequency: 16 })` returns one filtered number per input sample. Targets are equally spaced and move linearly between samples. The follower starts at rest at the first target. Damping is the exponential decay rate per second and frequency is the damped angular frequency in radians per second. Both parameters are positive. Use continuous angles across turns, such as 350 to 370 degrees. Repeat the last target to allow settling. Compute once and index by frame when scrubbing.
+
+### Multi-angle deformation
+
+`turnBody(sections)` creates a function that samples elliptical body sections at a local SVG height. Supply at least two sections in increasing `y` order. Each has a full `width`, full `depth` and continuous `yaw` in degrees. Optional `x`, `forward` (offset along the facing direction) and `roll` (degrees) default to zero. Heights outside the range clamp to the ends. Use 350 to 370 degrees to cross zero without reversing.
+
+For example, `const torso = turnBody([{ y: 0, width: 100, depth: 60, yaw: 90 }, { y: 120, width: 76, depth: 54, yaw: 0 }])` turns the shoulders while keeping the hips forward. Use `torso(0).outline(-1)` and `torso(0).outline(1)` for silhouette edges. The profile spans 60 units. Use `torso(0).surface(-90)` for the near shoulder. Surface longitude starts at the front and increases toward screen right at zero yaw. Use `visible` to hide markings on the back of a section. The caller handles occlusion between sections.
+
+For draw order, paint smaller `surface(...).depth` values first. Larger values are closer to the viewer. The input `depth` is the full thickness of the section. With a thickness of 60 and zero yaw, the front point at `surface(0)` has depth 30. Setting `forward: 20` moves it to depth 50. At 90° yaw the same offset moves the point 20 units to the right instead. The projection is orthographic, so moving toward the viewer does not enlarge the outline.
+
+### Retargeting joint tracks
+
+`retargetMotion(rig, frames, bindings, options)` returns one SDK pose per frame. Each input frame maps landmark names to screen-space points with optional confidence from 0 to 1. The application supplies detections. Each binding maps a target bone name to `{ from, to, axis }`, where the first two fields name the source joints. The axis is the bone’s local tip direction at zero rotation, in clockwise degrees from positive x. Use 90 for a downward limb. For example, `retargetMotion(rig, frames, { forearm: { from: "elbow", to: "wrist", axis: 90 } })` transfers forearm direction while preserving the target rig’s lengths.
+
+Processing uses a centered smoothing radius of one frame, minimum confidence of 0.5 and gap interpolation up to three frames. Override with `radius`, `minConfidence` and `maxGap`. Longer gaps omit the affected angle so an authored pose can supply it. Parent rotations and joint limits are applied in hierarchy order. Untracked parents use their rest angles clamped to the rig’s joint limits. Use unmirrored coordinates with positive bone scales. The returned channels control rotation. Root translation, contacts and out-of-plane turns remain independent.
