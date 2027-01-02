@@ -1,6 +1,6 @@
 {
   "name": "asd2d",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Frame-addressable TypeScript animation studio powered by ASDTOON",
   "repository": {
     "type": "git",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Moved the standalone SDK to a shared workspace with ASD2D. Existing public imports and animation behavior are unchanged.
+- Released the ASD2D studio for Apple silicon via `brew install dante-teo/tap/asd2d`, with live preview, transparent rendering and OpenCut and ASD3D integration.
+
 ## 0.3.7
 
 - Added a runnable wave to the animator skill. [Compare the wave and cup studies](docs/verification.md#review-the-wave-and-cup-studies) to check wrist movement, palm orientation and prop contact.

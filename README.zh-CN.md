@@ -5,7 +5,9 @@
 - **ASDTOON** 是独立的 TypeScript 动画 SDK。没有运行时依赖，可以在网页或其他环境里按帧读取角色姿态、骨骼、挂点和 SVG。原有导入路径保持不变。
 - **ASD2D** 直接使用工作区内的 ASDTOON，管理角色、动作、场景、镜头、实时预览和原生渲染。支持透明 PNG 序列、ProRes 4444、OpenCut 工程和 ASD3D 背景序列。
 
-使用仓库根目录指定的 Node 和 pnpm 版本，执行以下命令。
+在 Apple 芯片的 Mac 上运行 `brew install dante-teo/tap/asd2d`，然后用 `asd2d doctor --json` 检查安装。Homebrew 会安装 Node 和 FFmpeg，工作室自带匹配的 ASDTOON。
+
+从源码开发时，使用仓库根目录指定的 Node 和 pnpm 版本，执行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile

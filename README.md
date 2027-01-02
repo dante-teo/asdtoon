@@ -7,7 +7,18 @@
 | [asdtoon](packages/asdtoon) | Dependency-free TypeScript animation, custom rigs, character direction, constraints, layers, SVG and numeric sampling. Portable to web and non-browser hosts. |
 | [asd2d](packages/asd2d) | Portable productions, reusable cast, shot direction, live playback, native rasterization, incremental delivery and OpenCut/ASD3D handoff. |
 
-## Start here
+## Install ASD2D on Apple silicon
+
+```sh
+brew install dante-teo/tap/asd2d
+asd2d doctor --json
+asd2d init Intro.asd2d
+asd2d preview Intro.asd2d --shot hello --interactive
+```
+
+Homebrew provides Node and FFmpeg. The studio includes the matching ASDTOON runtime. Use `brew upgrade dante-teo/tap/asd2d` for updates.
+
+## Develop from source
 
 Use the Node and pnpm versions in `.nvmrc` and `package.json`. Run from this directory.
 
@@ -56,6 +67,6 @@ See [SDK verification](packages/asdtoon/docs/verification.md) for focused checks
 
 - `pnpm pack:all && pnpm test:archives output/archives` checks the SDK in isolation, verifies the packed studio dependency and runs a clean studio consumer against both local archives.
 - ASD2D links ASDTOON via `workspace:*`. Rebuild after changing SDK source. pnpm replaces this reference with an exact version at pack time. The standalone lessons keep their historical SDK pin for reference images.
-- Dispatch **Release** on main with one new version for both packages. CI applies it in the release checkout, runs tests and regression checks, packs once, verifies the archives and publishes SDK then studio via npm trusted publishing. Configure the repository workflow as a trusted publisher for each npm name before release. The workflow creates a GitHub release only after both packages publish. Repository development versions remain unchanged.
+- Dispatch **Release** on main with one new version for both packages. CI applies it in the release checkout, runs tests and regression checks, packs once, verifies the archives and builds and tests the macOS arm64 bundle, publishes ASDTOON through npm trusted publishing, and attaches ASD2D and SHA256SUMS to the GitHub release. Dispatch **Promote asd2d** in `dante-teo/homebrew-tap` with the same version and verify with `brew test dante-teo/tap/asd2d`. Repository development versions remain unchanged.
 
 MIT · [License](LICENSE)

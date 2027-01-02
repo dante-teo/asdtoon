@@ -2,6 +2,10 @@
 
 A TypeScript studio for frame-addressable ASDTOON animation. Each production is a portable `.asd2d` directory. Its resource graph and shot clock follow ASD3D. ASDTOON owns rigging, poses, actions, art, scene evaluation and SVG. ASD2D compiles project modules, samples the SDK and delivers pixels.
 
+## Install on Apple silicon
+
+Run `brew install dante-teo/tap/asd2d`. Homebrew supplies Node and FFmpeg. The studio bundles its SDK and native renderer. Run `brew upgrade dante-teo/tap/asd2d` for updates.
+
 ## First production
 
 ASD2D is a Node 22.18+ CLI. In a built workspace, run the examples from the repository root and replace `asd2d` with `pnpm --silent asd2d` to keep machine-readable output clean. In a package with ASD2D installed locally, use `pnpm exec asd2d`. The CLI supplies the runtime. For editor types, keep the production under a package that can resolve `asd2d`.
