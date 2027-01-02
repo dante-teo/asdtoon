@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Added `retargetMotion` to transfer tracked joint directions to a rig, `turnBody` to project rotating body sections, and `springTrack` for secondary motion that stays consistent when seeking.
+- Added the Sunstep dance project to ASD2D with planted feet, independent shoulder and hip turns, and spring-driven hair.
+- Added `asd2d skills` to browse and search bundled guides offline. Try `asd2d skills --search retargetMotion`. The guides remain available if `asd2d doctor` reports a renderer loading error.
+
 ## 0.4.0
 
 - Moved the standalone SDK to a shared workspace with ASD2D. Existing public imports and animation behavior are unchanged.
