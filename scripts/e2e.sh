@@ -8,9 +8,12 @@ esac
 work=$(mktemp -d "$parent/asdtoon-e2e-XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' HUP INT TERM
-pnpm pack --pack-destination "$work"
-version=$(node -p 'require("./package.json").version')
-sh docs/check-packed-release.sh "$work" "$work/asdtoon-$version.tgz"
+pnpm -r pack --pack-destination "$work"
+pnpm check:comments
+pnpm --filter asd2d test:e2e
+pnpm test:archives "$work"
+cd packages/asdtoon
+pnpm test:e2e
 ASDTOON_OUTPUT_DIR="$work/png" pnpm regression
 node docs/m2/baseline.mjs > "$work/baseline.json"
 ASDTOON_OUTPUT_DIR="$work/forward" pnpm exec tsx docs/m2/generate.mjs

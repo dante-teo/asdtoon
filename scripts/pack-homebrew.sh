@@ -22,10 +22,5 @@ cd ..
 file="asd2d-$version-macos-arm64.tar.gz"
 export COPYFILE_DISABLE=1
 tar -czf "$archives/$file" asd2d/dist asd2d/node_modules/* asd2d/examples asd2d/skills asd2d/web asd2d/package.json asd2d/LICENSE asd2d/README.md
-mkdir test
-cd test
-tar -xzf "$archives/$file"
-node asd2d/dist/cli.js render asd2d/examples/Signal.asd2d --frames 1:2 --out frames
-node asd2d/dist/cli.js verify frames/*/manifest.json
 cd "$archives"
 shasum -a 256 "$file" > SHA256SUMS

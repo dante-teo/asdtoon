@@ -1,5 +1,5 @@
 import { docSnippets } from "./doc-snippets.mjs";
-import { globSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 
@@ -12,12 +12,11 @@ const options = {
 };
 const host = ts.createCompilerHost(options);
 const snippets = new Map();
-for (const path of globSync(["README*.md", "docs/**/*.md"])) {
-  const text = readFileSync(path, "utf8");
-  for (const { line, source } of docSnippets(text)) {
-    const file = resolve("examples", `.snippet-${snippets.size}.mts`);
-    snippets.set(file, { path, line, source });
-  }
+const path = "../../docs/DESIGNS.md";
+const text = readFileSync(path, "utf8");
+for (const { line, source } of docSnippets(text)) {
+  const file = resolve("examples", `.snippet-${snippets.size}.mts`);
+  snippets.set(file, { path, line, source });
 }
 const read = host.readFile.bind(host);
 host.readFile = (file) => snippets.get(file)?.source ?? read(file);

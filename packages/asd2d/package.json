@@ -29,8 +29,10 @@
   "scripts": {
     "build": "tsc && node scripts/bundle-skills.mjs",
     "test": "tsc -p examples/Signal.asd2d && tsc -p examples/Sunstep.asd2d && node --test tests/*.test.mjs",
-    "prepack": "pnpm build",
-    "bench": "node tests/performance.mjs"
+    "prepack": "pnpm build && node ../../scripts/package-readme.mjs",
+    "bench": "node tests/performance.mjs",
+    "postpack": "node ../../scripts/package-readme.mjs --clean",
+    "test:e2e": "node --test tests/e2e/*.test.mjs"
   },
   "dependencies": {
     "asdtoon": "workspace:*",

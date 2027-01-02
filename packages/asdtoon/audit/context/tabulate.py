@@ -5,7 +5,7 @@ from pathlib import Path
 import statistics
 import zipfile
 
-from study import BASE, HERE, SKILL, git
+from study import BASE, HERE, ROOT, SDK, SKILL, git
 
 
 def save_table(path, columns, rows):
@@ -19,7 +19,7 @@ def summarize(study, packets, output):
     key = json.loads((study / "key.json").read_text())
     assert sorted(r["arm"] for r in key) == sorted("ABC" * 3)
     output.mkdir(parents=True, exist_ok=True)
-    tree = git(HERE.parents[1], "ls-tree", "-rl", BASE).decode().splitlines()
+    tree = git(ROOT, "ls-tree", "-rl", BASE).decode().splitlines()
     originals = {}
     for row in tree:
         metadata, name = row.split("\t", 1)
@@ -78,7 +78,7 @@ def summarize(study, packets, output):
     save_table(output/"scorecard.tsv", list(scores[0]), scores)
     inventory = []
     for name, before in originals.items():
-        path = HERE.parents[1] / name
+        path = SDK / name
         after = path.stat().st_size if path.is_file() else 0
         if name == "AGENTS.md" or name == "docs/agents.md":
             role = "agent instructions"
@@ -98,7 +98,7 @@ def summarize(study, packets, output):
         injected = {"AGENTS.md":"A: full body", str(SKILL):"A/B: name and description"}.get(name, "")
         inventory.append(dict(path=name, role=role, baseline_bytes=before, final_bytes=after,
                               disposition=("removed" if not path.is_file() else
-                                           "retained" if git(HERE.parents[1],"show",BASE+":"+name)==path.read_bytes()
+                                           "retained" if git(ROOT,"show",BASE+":"+name)==path.read_bytes()
                                            else "edited"), injected=injected, **counts))
     save_table(output/"inventory.tsv", list(inventory[0]), inventory)
     for arm in "ABC":

@@ -15,7 +15,7 @@ test("Sunstep turns, close-ups and kick render identically after seeking", async
     const svg = shot.sample(frames[i]);
     assert.ok(svg === samples[i]);
     assert.ok(!/NaN|Infinity/.test(svg));
-    const image = new Resvg(svg).render();
+    const image = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
     assert.deepEqual([image.width, image.height], [270, 480]);
   }
 });

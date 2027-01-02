@@ -38,7 +38,7 @@ test("repository scan includes workflows, root scripts and package files", (t) =
       "jobs:\n  verify:\n    steps:\n      - run: 'echo ok # comment'",
     "scripts/test.mjs": "// comment",
     "packages/asd2d/src/cli.ts": "// comment",
-    "packages/asdtoon/docs/actions.md": "```ts\nx() // comment\n```",
+    "docs/DESIGNS.md": "```ts\nx() // comment\n```",
   };
   for (const [name, text] of Object.entries(files)) {
     const path = join(root, name);

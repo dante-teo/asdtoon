@@ -5,15 +5,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const read = (path) =>
   readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n").trim();
-const manual = read("README.md").split(/^(?=## )/m);
-function section(heading, subheading) {
-  const block = manual.find((part) => part.startsWith("## " + heading + "\n"));
-  if (!block) throw Error("Missing ASD2D guide section " + heading);
+const manual = read("../../README.md").split(/^(?=## )/m);
+const designs = read("../../docs/DESIGNS.md").split(/^(?=## )/m);
+function section(heading, subheading, guide = manual) {
+  const block = guide.find((part) => part.startsWith("## " + heading + "\n"));
+  if (!block) throw Error("Missing guide section " + heading);
   if (!subheading) return block.trim();
   const part = block
     .split(/^(?=### )/m)
     .find((part) => part.startsWith("### " + subheading + "\n"));
-  if (!part) throw Error("Missing ASD2D guide section " + subheading);
+  if (!part) throw Error("Missing guide section " + subheading);
   return part.trim();
 }
 function skill(path) {
@@ -22,7 +23,7 @@ function skill(path) {
   if (!match) throw Error("Missing skill name in " + path);
   return { alias: match[1], content: source.slice(match[0].length) };
 }
-const sdk = (name) => read("../asdtoon/docs/" + name + ".md");
+const sdk = (heading) => section(heading, undefined, designs);
 function helpers() {
   const entry = fileURLToPath(new URL("dist/index.d.ts", root));
   const program = ts.createProgram([entry], {
@@ -114,17 +115,33 @@ guide("animator", "Animate gestures, props and character turns", {
     "## Animator studies\n\nThe setup commands apply only when running the standalone studies.\n\n" +
     animator.content,
 });
-guide("rigs", "Build rigs and character instances", sdk("characters"));
-guide("actions", "Schedule actions and pose overrides", sdk("actions"));
+guide("rigs", "Build rigs and character instances", sdk("Rigs and instances"));
+guide(
+  "actions",
+  "Schedule actions and pose overrides",
+  sdk("Authoring an action"),
+);
 guide(
   "attachments",
   "Control sockets, grip and prop contact",
-  sdk("attachments"),
+  sdk("Attachments"),
 );
-guide("faces", "Map expressions to artwork", sdk("faces"));
-guide("clothing", "Draw layers and deformable limbs", sdk("clothing"));
+guide(
+  "faces",
+  "Map expressions to artwork",
+  sdk("Mapping controls to artwork"),
+);
+guide(
+  "clothing",
+  "Draw layers and deformable limbs",
+  sdk("Connected geometry and clothing"),
+);
 guide("helpers", "Read public TypeScript signatures", helpers());
-guide("api", "Look up ASDTOON helpers and motion retargeting", sdk("API"));
+guide(
+  "api",
+  "Look up ASDTOON helpers and motion retargeting",
+  sdk("Public API"),
+);
 guide(
   "review",
   "Scrub frames and check deterministic playback",

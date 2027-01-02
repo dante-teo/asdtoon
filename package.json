@@ -4,16 +4,17 @@
   "packageManager": "pnpm@11.28.13",
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm build && pnpm -r test",
+    "test": "pnpm build && pnpm -r --parallel test && pnpm test:integration",
     "asd2d": "node packages/asd2d/dist/cli.js",
     "test:integration": "pnpm --filter asdtoon test:integration",
-    "test:e2e": "pnpm --filter asdtoon test:e2e",
+    "test:e2e": "sh scripts/e2e.sh",
     "test:performance": "pnpm --filter asdtoon test:performance && pnpm --filter asd2d bench",
     "preview": "pnpm --filter asdtoon preview",
     "bench": "pnpm --filter asdtoon bench",
     "regression": "pnpm --filter asdtoon regression",
     "test:archives": "sh scripts/check-archives.sh",
-    "pack:all": "pnpm -r pack --pack-destination output/archives"
+    "pack:all": "pnpm -r pack --pack-destination output/archives",
+    "check:comments": "node --test packages/asdtoon/scripts/comments-interpreters.test.mjs && node packages/asdtoon/scripts/check-comments.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

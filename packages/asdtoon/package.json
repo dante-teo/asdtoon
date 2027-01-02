@@ -32,8 +32,7 @@
     "dist",
     "docs",
     "examples",
-    "skills/asdtoon-animator/examples/fixtures/contact.ts",
-    "CHANGELOG.md"
+    "skills/asdtoon-animator/examples/fixtures/contact.ts"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.runtime.json && tsc && tsc -p tsconfig.check.json && node scripts/check-doc-examples.mjs",
@@ -41,10 +40,11 @@
     "preview": "tsx examples/preview.ts",
     "bench": "tsx examples/bench.ts",
     "regression": "tsx examples/regression.ts",
-    "prepack": "pnpm build",
+    "prepack": "pnpm build && node ../../scripts/package-readme.mjs",
     "test:integration": "node scripts/test.mjs --integration",
-    "test:e2e": "sh scripts/e2e.sh",
-    "test:performance": "pnpm bench && node docs/m2/performance.mjs && tsx docs/m6/measure.mjs"
+    "test:e2e": "node --import=tsx --test tests/e2e/*.ts",
+    "test:performance": "pnpm bench && node docs/m2/performance.mjs && tsx docs/m6/measure.mjs",
+    "postpack": "node ../../scripts/package-readme.mjs --clean"
   },
   "devDependencies": {
     "tsx": "4.23.16",

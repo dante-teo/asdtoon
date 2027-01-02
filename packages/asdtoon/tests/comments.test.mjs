@@ -61,9 +61,9 @@ test("published examples report Markdown lines", () => {
   for (const path of [
     "docs/example.md",
     "README.md",
-    "packages/asdtoon/docs/m2/example.md",
-    "packages/asdtoon/README.zh-CN.md",
-    "packages/asd2d/README.md",
+    "docs/DESIGNS.md",
+    "packages/example/docs/guide.md",
+    "packages/example/README.md",
   ])
     assert.deepEqual(commentLines(path, source), [3, 6]);
 });

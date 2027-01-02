@@ -8,9 +8,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from study import FLAGS, HERE, TASK, git
+from study import FLAGS, HERE, ROOT, SDK, TASK, git
 
-ROOT = HERE.parents[1]
 study = Path(sys.argv[2]).resolve()
 BUILD = study / "packets"
 key = json.loads((study/"key.json").read_text())
@@ -56,8 +55,8 @@ def build(r):
     sdk.mkdir()
     shutil.copytree(study/"build-sdk"/"dist",sdk/"dist")
     shutil.copyfile(work/"package.json",sdk/"package.json")
-    for dep in ["@resvg","@types"]:
-        (modules/dep).symlink_to(ROOT/"node_modules"/dep,target_is_directory=True)
+    for dep, root in [("@resvg", SDK), ("@types", ROOT)]:
+        (modules/dep).symlink_to(root/"node_modules"/dep,target_is_directory=True)
     shutil.copyfile(HERE/"probes.mjs",lesson/"probes.mjs")
     diff = list(difflib.unified_diff([], (source+"\n").splitlines(True), "/dev/null","reaction.ts"))
     (dest/"solution.diff").write_text("".join(diff))

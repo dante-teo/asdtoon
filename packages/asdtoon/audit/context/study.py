@@ -10,6 +10,8 @@ import tarfile
 import uuid
 
 HERE = Path(__file__).resolve().parent
+SDK = HERE.parents[1]
+ROOT = SDK.parents[1]
 BASE = "2630ed48cf8813dbe49b6ef7f292d4b1c183e0d5"
 SKILL = Path("skills/asdtoon-animator/SKILL.md")
 TASK = (HERE / "protocol.md").read_text().split("Task: ", 1)[1].split("\n\n", 1)[0]
@@ -25,7 +27,7 @@ def git(repo, *args):
 
 def prepare(study):
     study.mkdir(parents=True, exist_ok=True)
-    archive = git(HERE.parents[1], "archive", BASE)
+    archive = git(ROOT, "archive", BASE)
     arms = list("ABC" * 3)
     secrets.SystemRandom().shuffle(arms)
     records = []

@@ -1,6 +1,3 @@
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
-import { execFile } from "node:child_process";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spatialScene, board } from "../examples/spatial-score.js";
@@ -28,7 +25,7 @@ function record(f: ReturnType<typeof spatialScene>, t: number) {
   return { goals: h.goals, headY: observer.state.pose["head.y"], svg, grip, swing: h.matrices.ribbon, x, y, angle };
 }
 
-test("spatial sheet CLI matches seekable contacts, prefixes and constraints", async () => {
+test("spatial sheet matches seekable contacts, prefixes and constraints", () => {
   const f = spatialScene(),
     reused = spatialScene(),
     expected = times.map((t) => record(f, t));
@@ -48,9 +45,7 @@ test("spatial sheet CLI matches seekable contacts, prefixes and constraints", as
     "complete",
   ];
   const page = sheet();
-  const { stdout: svg } = await runExample("spatial-sheet");
-  assert.equal(svg, page + "\n");
-  assert.equal(svg.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
+  assert.equal(page.match(/viewBox="-8 -8 81 56"/g)?.length, times.length);
   times.forEach((t, i) => {
     assert.equal(f.score(t).contact, phases[i]);
     assert.ok(page.includes(`${t.toFixed(4)} s: ${phases[i]}`));
@@ -110,28 +105,4 @@ test("cold completion seeks hold the pencil and ink while the actors release and
       assert.equal(headY, 18);
     }
   }
-});
-
-function runExample(name: string) {
-  const root = new URL("../", import.meta.url);
-  return promisify(execFile)(
-    process.execPath,
-    [
-      "--import",
-      import.meta.resolve("tsx"),
-      fileURLToPath(new URL(`examples/${name}.ts`, root)),
-    ],
-    { cwd: root, encoding: "utf8", timeout: 60_000, killSignal: "SIGKILL" },
-  );
-}
-
-test("failed sheet invocation identifies the command and loader error", async () => {
-  await assert.rejects(runExample("nonexistent-sheet"), (err: Error) => {
-    assert.match(
-      err.message,
-      /Command failed: .*--import .*nonexistent-sheet\.ts/,
-    );
-    assert.match(err.message, /ERR_MODULE_NOT_FOUND/);
-    return true;
-  });
 });

@@ -160,6 +160,8 @@ if (import.meta.main) {
   ).split("\0");
   for (const file of files) {
     if (!/\.(?:[cm]?[jt]sx?|py|rb|sh|bash|md|ya?ml)$/.test(file)) continue;
+    if (process.argv.includes("--portable") && /\.(py|rb)$/.test(file))
+      continue;
     try {
       for (const line of commentLines(file, readFileSync(file, "utf8"))) {
         console.error(`${file}:${line}: remove code comment`);
