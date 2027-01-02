@@ -127,3 +127,34 @@ const outfit = shirt({
   depth: { R: 9 },
 })
 ```
+
+## Hide a palm behind a moving phone
+
+Use depth alone when the entire prop sits in front of the arm. For a grip, split the thumb from the palm. Reuse one unpainted SVG shape for the phone and its mask. Leave the thumb out of the target list so it can cross the glass.
+
+```ts
+import { createCharacter, humanoidRig } from "asdtoon"
+
+const phone = '<rect x="-17" y="-54" width="34" height="64" rx="5"/>'
+const actor = createCharacter({
+  ...humanoidRig(),
+  parts: {
+    palm: { bone: "gripR", art: '<circle r="19" fill="tan"/>' },
+    thumb: { bone: "gripR", z: 2, art: '<circle cx="9" r="6" fill="tan"/>' },
+  },
+})
+actor.attach("phone", {
+  anchor: "gripR",
+  z: -1,
+  art: '<g fill="#273147">' + phone + '</g>',
+  occludes: { parts: ["palm"], shape: phone },
+})
+```
+
+The mask uses the prop’s local coordinates and follows its transform. Use unpainted geometry so the renderer can fill the silhouette black for masking and pink for debugging. For a changing mask, supply a function of state. Return an empty string to switch it off.
+
+- Target part names on the same character. Include wardrobe names such as `coat.cuff` and any separate speed-line or trail parts that should disappear behind the prop.
+- If a view removes the phone, the palm becomes visible. If you isolate the palm with `drawParts`, its mask still applies even when you omit the phone artwork.
+- To see the masked area, append `scene.add(({ actors }) => actor.drawOccluders(actors[0]))` when this character is first in the scene. Remove the overlay before delivery.
+
+The [typing study](../examples/typing.ts) masks both sleeves and palms with one laptop lid. A raised hand reappears as it crosses the top edge. The same mask works when you combine fragments from different poses in one scene callback.

@@ -116,14 +116,34 @@ asd2d preview Intro.asd2d --shot close --frame 45 --scale 100
 asd2d pack Intro.asd2d --out Handoff.asd2d
 ```
 
-Map values are characters, trusted SVG strings or SDK scene art callbacks. Returning the same key replaces that item in place. New keys append above the set. Return an empty string to hide an item. With an existing SDK Scene, changes are overlays. Its width, height and fps must match the project. Setup and shot contexts expose id, dimensions, fps, start, end, params, `use<T>(ref)` and `asset(ref)`. Shot adds frame, seconds and normalized t. Keep mutable actor creation in factories. For a direct SDK host use `import { loadProject, prepare, render } from "asd2d/studio"` and `(await prepare(loadProject(path), id)).sample(frame)` for SVG.
+Map values are characters, trusted SVG strings or SDK scene art callbacks. Returning the same key replaces that item in place. New keys append above the set. Return an empty string to hide an item. With an existing SDK Scene, changes are overlays. Its width, height and fps must match the project. Setup and shot contexts expose id, dimensions, fps, start, end, params, `use<T>(ref)` and `asset(ref)`. Shot adds frame, seconds, normalized t and the mark callback. Keep mutable actor creation in factories. For a direct SDK host use `import { loadProject, prepare, render } from "asd2d/studio"` and `(await prepare(loadProject(path), id)).sample(frame)` for SVG.
+
+#### Prop contact and visibility
+
+Run `asd2d skills clothing` for a phone grip that hides the palm while keeping the thumb visible. To check a reach in a returned SDK Scene, call `scene.auditContacts({ start: 0, end: 47, maxGap: 1 })` after scheduling the character’s actions. The scan covers full-weight reaches on characters in that scene. It skips fades and any actors added later by the shot callback. Check the rendered frames separately for mask placement.
+
+Each reported frame is local to the scene. For `close`, a miss at local frame 24 corresponds to shot frame 45. Run `asd2d preview Intro.asd2d --shot close --frames 44:46 --scale 100` to inspect the surrounding poses.
+
+#### Mark a shot event
+
+For a cue shared across shots, call `scene.mark("finger-contact", frames(24))` on the SDK Scene returned by setup. For a cue specific to `close`, use the shot callback below instead. Both approaches place the event on shot frame 45. Using both records it twice.
+
+```ts
+import { shot } from "../../asd2d.ts"
+export default shot(({ frame, mark }) => {
+  if (frame === 45) mark("finger-contact")
+  return {}
+})
+```
+
+For a single frame, `(await prepare(loadProject(path), id)).sampleFrame(45)` returns `{ svg, events }`. The `events` array contains scene names first, then names emitted by the shot callback, in call order. Use `asd2d skills delivery` for the exported JSON format.
 
 ## Preview and rendering
 
 ### Review
 
 - Live Preview binds to loopback. Space plays or pauses, arrow keys step, and dragging seeks. A file change recompiles the project and clears the 48-frame memory cache. Errors appear in the viewer. Playback skips late display frames to follow the shot clock. Offline renders sample every requested frame.
-- `preview` defaults to first, middle and last at 50%. Select `--frames 1,4:10,24`, `--frame 7` or `--scale 100`. `review` compares two independent native renders in opposite order, returning exit 2 on pixel-file differences. `benchmark` disables disk caching and publishing. The report separates setup time from frame processing. Each frame reports sampling, rasterization or cache loading, and writes. Rasterization includes PNG encoding.
+- `preview` defaults to first, middle and last at 50%. Select `--frames 1,4:10,24`, `--frame 7` or `--scale 100`. `review` compares two independent native renders in opposite order, returning exit 2 if the PNG bytes, event names or event order differ on any selected frame. `benchmark` disables disk caching and publishing. The report separates setup time from frame processing. Each frame reports sampling, rasterization or cache loading, and writes. Rasterization includes PNG encoding.
 
 ### Render
 
@@ -144,6 +164,18 @@ asd2d verify "$take/manifest.json"
 With `--json`, one shot returns an object and multiple shots return an array. Match progress events by `shot` and `frame`, since concurrent jobs can finish out of order. Check `performance.reused` for the number of cache hits. The manifest verifies the PNG sequence. Use `review` to check repeatability and inspect the actual frames for artistic mistakes.
 
 PNG is the lossless transparent master. FFmpeg is optional. Use `--movie prores` for ProRes 4444 with alpha or `--movie mp4` for an opaque black-backed review. MP4 tries hardware H.264 on macOS and falls back to libx264. Odd dimensions are padded to even for MP4. Check the reported codec.
+
+### Animation events
+
+When the selected frames contain markers, `render` writes `events.json` beside `manifest.json`. The [shot example](#mark-a-shot-event) produces this file when the selection includes frame 45.
+
+```json
+{"fps":24,"events":[{"name":"finger-contact","frame":45}]}
+```
+
+Events are sorted by shot frame. A sparse export such as `--frames 21,45,68` keeps label 45 even though it is the second exported image. If the selection has no markers, the take has no event file and the `--json` render result contains `"events":[]`.
+
+Changing a marker can reuse cached PNGs. The renderer collects events on every run. Use `review` to check repeatability of both pixels and events. The `verify` command checks the PNG sequence only.
 
 ### ASD3D plates
 

@@ -34,6 +34,7 @@ export interface Options {
 interface Timing {
   frame: number;
   samples: number;
+  events?: string[];
   sha256: string;
   elapsedMs: number;
   reused: boolean;
@@ -62,7 +63,7 @@ export async function render(p: Project, id: string, options: Options = {}) {
   if (options.movie && !["mp4", "prores"].includes(options.movie))
     throw Error("Expected mp4 or prores");
   const started = performance.now();
-  const { sample, setup, size, fonts, inputs, refs } = await prepare(
+  const { sampleFrame, setup, size, fonts, inputs, refs } = await prepare(
     p,
     id,
     options.scale,
@@ -96,7 +97,7 @@ export async function render(p: Project, id: string, options: Options = {}) {
       const index = cursor++,
         frame = frames[index],
         begin = performance.now();
-      const svg = sample(frame),
+      const { svg, events } = sampleFrame(frame),
         sampled = performance.now();
       const entry = cache?.frame(svg);
       const hit = options.fresh ? undefined : entry?.read();
@@ -115,6 +116,7 @@ export async function render(p: Project, id: string, options: Options = {}) {
         reused: !!hit,
         sha256,
         samples: 1,
+        ...(events.length ? { events } : {}),
         elapsedMs: done - begin,
         stages: {
           sample: sampled - begin,
@@ -134,6 +136,11 @@ export async function render(p: Project, id: string, options: Options = {}) {
     throw error;
   }
   const elapsedMs = performance.now() - ready;
+  const events = timings
+    .flatMap(({ frame, events }) =>
+      (events ?? []).map((name) => ({ name, frame })),
+    )
+    .sort((a, b) => a.frame - b.frame);
   const report = {
     shot: id,
     kind: contiguous ? "sequence" : "samples",
@@ -156,11 +163,13 @@ export async function render(p: Project, id: string, options: Options = {}) {
   const manifest = dir && join(dir, "manifest.json");
   if (dir && manifest) {
     put(manifest, report);
+    if (events.length) put(join(dir, "events.json"), { fps, events });
     if (cache && frames.length === end - start + 1) cache.complete(id);
     if (options.opencut) opencut(dir, id, size.width, size.height, fps, frames);
   }
   return {
     ...report,
+    events,
     dir,
     manifest,
     movie:
@@ -172,11 +181,17 @@ export async function render(p: Project, id: string, options: Options = {}) {
 
 export async function review(p: Project, id: string, options: Options = {}) {
   const settings = { ...options, benchmark: true, jobs: 1 };
-  const a = await render(p, id, settings);
-  const frames = a.timings.map((t) => t.frame).reverse();
-  const b = await render(p, id, { ...settings, frames });
-  const failures = a.timings
-    .filter((t, i) => t.sha256 !== b.timings.at(-1 - i)?.sha256)
+  const forward = await render(p, id, settings);
+  const frames = forward.timings.map((t) => t.frame).reverse();
+  const backward = await render(p, id, { ...settings, frames });
+  const failures = forward.timings
+    .filter((t, i) => {
+      const other = backward.timings.at(-1 - i);
+      return (
+        t.sha256 !== other?.sha256 ||
+        JSON.stringify(t.events) !== JSON.stringify(other?.events)
+      );
+    })
     .map((t) => t.frame);
   return {
     shot: id,

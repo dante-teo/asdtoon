@@ -1,8 +1,9 @@
-import { draw, placed } from "./art.js"
 import { Envelope, order, type EnvelopeOptions } from "./envelope.js"
 import { Direction } from "./direction.js"
 import {
   resolveLayers,
+  drawLayers,
+  drawOccluders,
   type Part,
   type Outfit,
   type Attachment,
@@ -173,6 +174,7 @@ export class Character<D extends Design = Design> {
     {
       art,
       z = 100,
+      occludes,
       ...attachment
     }: Attachment & { anchor: AnchorName<D>; toward?: AnchorName<D> },
   ) {
@@ -193,7 +195,7 @@ export class Character<D extends Design = Design> {
       ].every(Number.isFinite)
     )
       throw Error("Invalid attachment transform " + name)
-    this.parts[name] = { art, z, attachment }
+    this.parts[name] = { art, z, attachment, occludes }
     return this
   }
   layers(s: State) {
@@ -207,17 +209,11 @@ export class Character<D extends Design = Design> {
       (t) => this.evaluate(t),
     )
   }
+  drawOccluders(state: State) {
+    return drawOccluders(this.layers(state), state)
+  }
   drawParts(state: State, names?: readonly string[]) {
-    const layers = this.layers(state)
-    const selected = names
-      ? layers.filter(({ name }) => names.includes(name))
-      : layers
-    return selected
-      .map(({ art, matrix }) => {
-        const svg = draw(art, state)
-        return matrix ? placed(matrix, svg) : svg
-      })
-      .join("")
+    return drawLayers(this.layers(state), state, names)
   }
   constrain(
     t: number,
@@ -301,9 +297,13 @@ export class Character<D extends Design = Design> {
     return evaluate(this.rig(t), this.poseAt(t), t)
   }
 
-  evaluate(t: Time) {
+  private sample(t: Time) {
     const time = seconds(t, this.track.fps)
-    return this.solve(time, this.poseAt(time)).state
+    return this.solve(time, this.poseAt(time))
+  }
+
+  evaluate(t: Time) {
+    return this.sample(t).state
   }
 
   private solve(time: number, pose: Pose) {
@@ -356,6 +356,24 @@ export class Character<D extends Design = Design> {
     return { state, constrained, active, overrides }
   }
 
+  private measureGoals(state: State, active: ReturnType<Character["active"]>) {
+    return active.flatMap((c) => {
+      if (c.name === undefined) return []
+      const end = this.design.chains![c.name].end
+      const actual = state.points[end]
+      const gap = Math.hypot(actual.x - c.target.x, actual.y - c.target.y)
+      return [{ ...c, name: c.name, end, actual, gap }]
+    })
+  }
+
+  contacts(t: Time) {
+    const { state, active } = this.sample(t)
+    const goals = this.measureGoals(state, active)
+    const byChain = new Map<string, (typeof goals)[number]>()
+    for (const goal of goals) byChain.set(goal.name, goal)
+    return [...byChain.values()].filter((goal) => goal.weight === 1)
+  }
+
   private trace(t: Time) {
     const time = seconds(t, this.track.fps)
     const { pose, clips } = traceTimeline(this.track, time)
@@ -363,13 +381,7 @@ export class Character<D extends Design = Design> {
     const { active, state, constrained, overrides } = this.solve(time, input)
     const rig = this.rig(time)
     const base = evaluate(rig, input, time).pose
-    const goals = active.flatMap((c) => {
-      if (c.name === undefined) return []
-      const end = rig.chains![c.name].end
-      const actual = state.points[end]
-      const gap = Math.hypot(actual.x - c.target.x, actual.y - c.target.y)
-      return [{ ...c, name: c.name, end, actual, gap }]
-    })
+    const goals = this.measureGoals(state, active)
     const looks = active.filter((c) => c.name === undefined)
     return {
       state,

@@ -316,3 +316,124 @@ test("a scene dependency cannot hide an undeclared character import", async (t) 
   );
   await prepare(loadProject(root), "hello");
 });
+
+test("moving prop masks hide only named parts, including in isolated renders", async () => {
+  const { createCharacter, createScene } = await import("asd2d");
+  const phone = '<rect width="20" height="30"/>';
+  const actor = createCharacter({
+    bones: { phone: { x: 20 }, hand: { x: 5 } },
+    views: { empty: { parts: { phone: null } } },
+    parts: {
+      phone: {
+        bone: "phone",
+        art: '<g fill="blue">' + phone + "</g>",
+        occludes: { parts: ["palm", "trail"], shape: phone },
+      },
+      palm: { bone: "hand", art: '<rect width="55" height="20" fill="red"/>' },
+      trail: { art: '<path d="M5 25H60" stroke="red" stroke-width="4"/>' },
+      thumb: { art: '<circle cx="30" cy="5" r="3" fill="lime"/>' },
+    },
+  });
+  actor.at(0).pose({ "phone.x": 40 }, { duration: 1 });
+  actor.at(2).turnTo("empty");
+  const scene = createScene({ width: 64, height: 40 }).add(actor);
+  function pixel(svg, x, y) {
+    const offset = 4 * (y * 64 + x);
+    const pixels = new Resvg(svg, { font: { loadSystemFonts: false } }).render()
+      .pixels;
+    return [...pixels.slice(offset, offset + 4)];
+  }
+  const red = [255, 0, 0, 255],
+    blue = [0, 0, 255, 255];
+  assert.deepEqual(pixel(scene.renderSVG(1), 30, 15), red);
+  assert.deepEqual(pixel(scene.renderSVG(1), 50, 15), blue);
+  const svg = scene.renderSVG(0);
+  assert.deepEqual(pixel(svg, 30, 15), blue);
+  assert.deepEqual(pixel(svg, 30, 5), [0, 255, 0, 255]);
+  assert.deepEqual(pixel(svg, 30, 25), blue);
+  assert.deepEqual(pixel(svg, 10, 25), red);
+  assert.deepEqual(pixel(scene.renderSVG(2), 50, 15), red);
+  const isolated = createScene(scene.options).add(
+    actor.drawParts(actor.evaluate(0), ["palm"]),
+  );
+  assert.deepEqual(pixel(isolated.renderSVG(0), 30, 15), [0, 0, 0, 0]);
+
+  const strip = createScene(scene.options).add(
+    () =>
+      actor.drawParts(actor.evaluate(0), ["palm"]) +
+      '<g transform="translate(0 20)">' +
+      actor.drawParts(actor.evaluate(1), ["palm"]) +
+      "</g>",
+  );
+  const poses = strip.renderSVG(0);
+  assert.deepEqual(pixel(poses, 30, 10), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(poses, 50, 10), red);
+  assert.deepEqual(pixel(poses, 30, 30), red);
+  assert.deepEqual(pixel(poses, 50, 30), [0, 0, 0, 0]);
+  assert.equal(strip.renderSVG(0), poses);
+});
+
+test("events follow shot labels across partial renders, cache hits and reverse review", async (t) => {
+  const root = fixture(t);
+  writeFileSync(
+    join(root, "shots/hello/shot.json"),
+    JSON.stringify({
+      id: "hello",
+      scene: "scene:main",
+      type: "video",
+      start: 8,
+      end: 10,
+      script: "move.ts",
+    }),
+  );
+  writeFileSync(
+    join(root, "scenes/main/setup.ts"),
+    `
+    import { createScene, frames } from "../../asd2d.ts"
+    export default setup => createScene(setup).mark("touch",frames(0)).mark("skip",frames(1)).mark("end",frames(2))
+  `,
+  );
+  const file = join(root, "shots/hello/move.ts");
+  writeFileSync(
+    file,
+    'export default ({frame,mark})=>{if(frame===10) mark("paid");return {}}',
+  );
+  const p = loadProject(root);
+  const options = { frames: [10, 8] };
+  const runtime = await prepare(p, "hello");
+  const first = runtime.sampleFrame(10);
+  assert.deepEqual(first.events, ["end", "paid"]);
+  first.events.push("edited");
+  assert.deepEqual(runtime.sampleFrame(10).events, ["end", "paid"]);
+  assert.equal(runtime.sample(10), first.svg);
+  const expected = {
+    fps: 24,
+    events: [
+      { name: "touch", frame: 8 },
+      { name: "end", frame: 10 },
+      { name: "paid", frame: 10 },
+    ],
+  };
+  for (let i = 0; i < 2; i++) {
+    const result = await render(p, "hello", options);
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(result.dir, "events.json"), "utf8")),
+      expected,
+    );
+    if (i) assert.equal(result.performance.reused, 2);
+  }
+  writeFileSync(
+    file,
+    'export default ({frame,mark})=>{if(frame===10) mark("changed");return {}}',
+  );
+  const changed = await render(p, "hello", options);
+  assert.equal(changed.performance.reused, 2);
+  assert.deepEqual(changed.events.at(-1), { name: "changed", frame: 10 });
+  const { review } = await import("asd2d/studio");
+  assert.equal((await review(p, "hello", options)).deterministic, true);
+  writeFileSync(
+    file,
+    "let i=0; export default ({mark})=>{mark(String(i++));return {}}",
+  );
+  assert.deepEqual((await review(p, "hello", options)).failures, [10, 8]);
+});

@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+- Added [selective prop masks](docs/clothing.md#hide-a-palm-behind-a-moving-phone) and a debug overlay for moving parts and attachments.
+- Added [contact audits and event markers](docs/debug.md#audit-contacts-and-export-cues). ASD2D exports marked frames to `events.json` and checks event order during review.
 - Added `retargetMotion` to transfer tracked joint directions to a rig, `turnBody` to project rotating body sections, and `springTrack` for secondary motion that stays consistent when seeking.
 - Added the Sunstep dance project to ASD2D with planted feet, independent shoulder and hip turns, and spring-driven hair.
 - Added `asd2d skills` to browse and search bundled guides offline. Try `asd2d skills --search retargetMotion`. The guides remain available if `asd2d doctor` reports a renderer loading error.

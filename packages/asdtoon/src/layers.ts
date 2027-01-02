@@ -1,4 +1,4 @@
-import { anchor, type Art } from "./art.js"
+import { anchor, draw, placed, type Art } from "./art.js"
 import {
   multiply,
   origin,
@@ -9,22 +9,24 @@ import {
 } from "./rig.js"
 import { clamp, memoize } from "./time.js"
 
-export interface Part {
-  bone?: string
+interface Drawing {
+  occludes?: { parts: readonly string[]; shape: Art }
   z?: number | ((s: State) => number)
-  region?: string
-  attachment?: Omit<Attachment, "art" | "z">
   art: Art
+}
+export interface Part extends Drawing {
+  bone?: string
+  region?: string
+  attachment?: Mount
 }
 export interface Outfit {
   parts: Record<string, Part>
   covers?: readonly string[]
 }
-export interface Attachment {
+export interface Attachment extends Drawing, Mount {}
+export interface Mount {
   anchor: string
   toward?: string
-  art: Art
-  z?: Part["z"]
   orientation?: "local" | "world" | "gravity"
   position?: boolean
   scale?: boolean
@@ -33,7 +35,7 @@ export interface Attachment {
   swing?: { stiffness?: number; damping?: number }
 }
 export function mount(
-  o: Omit<Attachment, "art" | "z">,
+  o: Mount,
   s: State,
   sample: (t: number) => State,
   bone: string,
@@ -145,8 +147,69 @@ export function resolveLayers(
     const z = typeof part.z === "function" ? part.z(state) : (part.z ?? 0)
     if (!Number.isFinite(z)) throw Error("Invalid depth for " + name)
     const matrix = partMatrix(part, name, state, sockets, sample)
-    const { art, bone, attachment } = part
-    layers.push({ matrix, name, art, bone, attachment, z })
+    const { art, bone, attachment, occludes } = part
+    layers.push({ matrix, name, art, bone, attachment, z, occludes })
   }
   return layers.sort((a, b) => a.z - b.z)
+}
+
+type Layer = ReturnType<typeof resolveLayers>[number]
+
+function drawLayer(layer: Layer, state: State, art = layer.art) {
+  const svg = draw(art, state)
+  return svg && layer.matrix ? placed(layer.matrix, svg) : svg
+}
+
+function maskId(index: number, shape: string) {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < shape.length; i++)
+    hash = Math.imul(hash ^ shape.charCodeAt(i), 0x01000193)
+  return `asd_occlusion_${index}_${(hash >>> 0).toString(36)}`
+}
+
+function occluders(layers: Layer[], state: State, selected?: Layer[]) {
+  const shapes = []
+  for (const [index, layer] of layers.entries()) {
+    const rule = layer.occludes
+    if (!rule) continue
+    if (selected && !selected.some(({ name }) => rule.parts.includes(name)))
+      continue
+    const shape = drawLayer(layer, state, rule.shape)
+    if (shape)
+      shapes.push({ id: maskId(index, shape), shape, parts: rule.parts })
+  }
+  return shapes
+}
+
+export function drawOccluders(layers: Layer[], state: State) {
+  const shapes = occluders(layers, state)
+    .map((o) => o.shape)
+    .join("")
+  return shapes ? `<g fill="#ff2080" opacity="0.5">${shapes}</g>` : ""
+}
+
+const maskBounds = 'x="-100%" y="-100%" width="300%" height="300%"'
+
+export function drawLayers(
+  layers: Layer[],
+  state: State,
+  names?: readonly string[],
+) {
+  const selected = names ? layers.filter((l) => names.includes(l.name)) : layers
+  const masks = occluders(layers, state, selected)
+  const defs = masks
+    .map(
+      ({ id, shape }) =>
+        `<mask id="${id}" maskUnits="userSpaceOnUse" ${maskBounds}><rect ${maskBounds} fill="white"/><g fill="black">${shape}</g></mask>`,
+    )
+    .join("")
+  const body = selected
+    .map((layer) => {
+      let svg = drawLayer(layer, state)
+      for (const { id, parts } of masks)
+        if (parts.includes(layer.name)) svg = `<g mask="url(#${id})">${svg}</g>`
+      return svg
+    })
+    .join("")
+  return defs ? `<defs>${defs}</defs>` + body : body
 }

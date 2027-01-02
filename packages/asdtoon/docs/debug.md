@@ -27,6 +27,20 @@ During a hold, find the active reach by chain name in `actor.inspect(t).goals`. 
 - **The gap is small but the pen misses.** Check whether `end` names the wrist or the grip. Then compare `apply(matrices.pen, tip)` with the [stroke contact](attachments.md#writing-on-a-moving-page). A different angle, attachment offset or inherited scale can move the tip while the grip stays put.
 - **Both measurements pass but the drawing looks wrong.** Inspect elbow placement, finger artwork and the order of the layers around the prop.
 
+## Audit contacts and export cues
+
+Run `scene.auditContacts({ start: 0, end: 71, maxGap: 1 })` to check 72 local frames. A gap greater than one scene unit produces a record like this one.
+
+```json
+{"actor":0,"frame":12,"chain":"armL","end":"handL","gap":3.5}
+```
+
+`actor` counts characters in scene insertion order from zero. The `end` field identifies the bone or socket measured after overrides. To exempt a deliberate miss, add `ignore: issue => issue.chain === "armL" && issue.frame === 12` to the options.
+
+Use `actor.contacts(t)` to check one pose. Only the highest-priority active reach on each chain counts. A fading reach still takes precedence over a lower layer, so the scan skips that chain until the winning reach has full weight. Use `actor.inspect(t).goals` to inspect all active reaches during a transition.
+
+An empty report can also mean there was no active reach. Check the rendered artwork separately for fingers crossing a prop or a mask hiding the wrong layer. The [typing walkthrough](verification.md#review-laptop-typing) shows how to select frames from tap markers and export the event list.
+
 ## Isolate a drawing layer
 
 In the [writing shot](../examples/writing.ts), `actor.drawParts(actor.evaluate(t), ["right", "pencil", "fingers"])` returns an SVG fragment with the arm, pencil and fingers in their resolved depth order. Names select parts, so changing the order of the list leaves the overlap unchanged. Use `actor.inspect(t).order` to find available names. An empty list draws nothing and omitting the list draws all visible character parts.

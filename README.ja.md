@@ -70,6 +70,8 @@ pnpm asd2d render "$project" --shot freestyle --out output/sunstep --movie mp4
 
 ASD2D はリギング、アニメーション、SVG の生成に [ASDTOON](packages/asdtoon) を使っています。自分のアプリにアニメーションを組み込む場合は、`pnpm add asdtoon` で単体の TypeScript SDK をインストールできます。実行時に必要な依存パッケージはありません。
 
+[タイピングの例](packages/asdtoon/docs/verification.md#review-laptop-typing)では、ノートパソコンの画面に両手が隠れる様子をコマ送りで確認できます。[キーを押したタイミングを JSON に書き出す方法](packages/asd2d/README.md#animation-events)も紹介しています。
+
 [SDK API](packages/asdtoon/docs/API.md) · [スタジオ用スキル](packages/asd2d/skills/asd2d) · [アニメーション制作用スキル](packages/asdtoon/skills/asdtoon-animator)
 
 ## 開発とリリース

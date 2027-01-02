@@ -38,6 +38,7 @@ await writeFrame(scene, "probe.svg", 1)
 
 - [骨架与视图](docs/characters.md) · [几何、衣物和遮挡](docs/clothing.md) · [挂件](docs/attachments.md)
 - [保持臂长，拿杯再松手](docs/attachments.md#pick-up-a-cup-and-put-it-back) · [双手握杯，单独调整手肘](docs/clothing.md#artist-directed-elbows)
+- [让手机挡住手掌，拇指留在屏幕前](docs/clothing.md#hide-a-palm-behind-a-moving-phone) · [逐帧检查打字动作并导出按键事件](docs/verification.md#review-laptop-typing)
 - [在移动的纸面上绘图](docs/attachments.md#writing-on-a-moving-page) · [检查握点误差与单独渲染部件](docs/debug.md#check-a-grip)
 - [动作与覆盖](docs/actions.md) · [面部控制](docs/faces.md) · [轮廓插值](docs/contours.md)
 - [调试](docs/debug.md) · [独立使用示例](examples/consumer.ts)

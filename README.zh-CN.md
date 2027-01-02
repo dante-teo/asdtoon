@@ -70,6 +70,8 @@ pnpm asd2d render "$project" --shot freestyle --out output/sunstep --movie mp4
 
 ASD2D 使用 [ASDTOON](packages/asdtoon/README.zh-CN.md) 处理骨骼绑定、动画和 SVG 生成。要在自己的应用中嵌入动画，可用 `pnpm add asdtoon` 安装独立的 TypeScript SDK。它没有运行时依赖。
 
+参考[打字示例](packages/asdtoon/docs/verification.md#review-laptop-typing)，逐帧检查笔记本屏幕对双手的遮挡，并将[按键事件导出为 JSON](packages/asd2d/README.md#animation-events)。
+
 [SDK API](packages/asdtoon/docs/API.md) · [工作室技能](packages/asd2d/skills/asd2d) · [动画制作技能](packages/asdtoon/skills/asdtoon-animator)
 
 ## 开发与发布

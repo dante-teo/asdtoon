@@ -15,6 +15,7 @@ export interface Setup {
   asset(ref: string): string;
 }
 export interface Frame extends Setup {
+  mark(name: string): void;
   frame: number;
   seconds: number;
   t: number;

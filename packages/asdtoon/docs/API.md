@@ -12,10 +12,21 @@ The [public consumer](../examples/consumer.ts) builds a rig, attaches art and sc
 | --- | --- |
 | Move a fixed-length arm to a target | Use `reach` with the chain endpoint. The default humanoid `armR` ends at the wrist. See [wrist and grip distances](attachments.md#wrist-and-grip-distances). |
 | Reach with a grip or follow a stroke | Set the chain end to a socket. [Surface contact](attachments.md#writing-on-a-moving-page) uses `surfaceStroke` and `inspect(t).goals`. |
+| [Hide selected parts behind a prop](clothing.md#hide-a-palm-behind-a-moving-phone) | Set `occludes: { parts: ["palm"], shape }` on a part or attachment. Use `actor.drawOccluders(state)` to see the mask in scene coordinates. |
+| [Check active contacts](debug.md#audit-contacts-and-export-cues) | `actor.contacts(t)` measures full-weight reaches. `scene.auditContacts({ start: 0, end: 71, maxGap: 1 })` reports misses over an inclusive range of scene frames. |
 | [Isolate artwork](debug.md#isolate-a-drawing-layer) | `actor.drawParts(actor.evaluate(t), ["right", "fingers"])` returns a scene-space SVG fragment in resolved depth order. Include any shared definitions the selected parts reference. |
 | Carry a prop | Use [`attach`](attachments.md) on a grip socket. Choose `orientation: "world"` to keep a cup upright. |
 | Draw a tapered arm or a path through several joints | Use [`limb`](clothing.md) with a width per node. |
 | Pose the elbow independently and draw across two layers | Animate sibling controls with `pose`. [`deformableLimb`](clothing.md#artist-directed-elbows) reads their positions for SVG or Canvas. |
+
+## Event markers
+
+Call `scene.mark("tap", frames(8))` during setup. A number such as `0.25` means seconds and rounds to the nearest scene frame. At 30 fps that puts the tap on frame 8. Sampling poses still supports subframes.
+
+- `scene.eventsAt(frames(8))` returns a copy of the names in insertion order, including repeats.
+- `scene.events()` returns a snapshot of `{ fps, events: [{ name, frame }] }` sorted by zero-based frame. In ASD2D, add the shot start to a local frame to get the exported label.
+
+See the [typing study](verification.md#review-laptop-typing) for a contact sheet and JSON export.
 
 ## Reusable SVG artwork
 

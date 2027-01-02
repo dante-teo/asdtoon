@@ -51,7 +51,19 @@ function scopeIds(svg: string, prefix: string) {
     },
   )
 }
+export interface AnimationEvent {
+  name: string
+  frame: number
+}
+export interface ContactIssue {
+  actor: number
+  frame: number
+  chain: string
+  end: string
+  gap: number
+}
 export class Scene {
+  private markers = new Map<number, string[]>()
   readonly fps: number
   private actors: Character[] = []
   private items: (Character | ElementArt)[] = []
@@ -65,6 +77,61 @@ export class Scene {
     for (const item of items)
       if (item instanceof Character) this.actors.push(item)
     return this
+  }
+  private frameAt(time: Time) {
+    const frame = Math.round(seconds(time, this.fps) * this.fps)
+    if (!Number.isSafeInteger(frame))
+      throw Error("Invalid animation event frame")
+    return frame
+  }
+  mark(name: string, time: Time) {
+    if (!name.trim()) throw Error("Invalid animation event")
+    const frame = this.frameAt(time)
+    const names = this.markers.get(frame)
+    if (names) names.push(name)
+    else this.markers.set(frame, [name])
+    return this
+  }
+  eventsAt(time: Time) {
+    return this.markers.get(this.frameAt(time))?.slice() ?? []
+  }
+  events() {
+    const events: AnimationEvent[] = []
+    for (const [frame, names] of this.markers)
+      for (const name of names) events.push({ name, frame })
+    return { fps: this.fps, events: events.sort((a, b) => a.frame - b.frame) }
+  }
+  auditContacts({
+    start,
+    end: lastFrame,
+    maxGap,
+    ignore,
+  }: {
+    start: number
+    end: number
+    maxGap: number
+    ignore?: (issue: ContactIssue) => boolean
+  }) {
+    if (
+      ![start, lastFrame].every(Number.isSafeInteger) ||
+      start < 0 ||
+      lastFrame < start ||
+      !Number.isFinite(maxGap) ||
+      maxGap < 0
+    )
+      throw Error("Invalid contact audit range or tolerance")
+    const issues: ContactIssue[] = []
+    for (let frame = start; frame <= lastFrame; frame++) {
+      this.actors.forEach((actor, index) => {
+        const contacts = actor.contacts(frame / this.fps)
+        for (const { name: chain, end, gap } of contacts) {
+          if (gap <= maxGap) continue
+          const issue = { actor: index, frame, chain, end, gap }
+          if (!ignore?.(issue)) issues.push(issue)
+        }
+      })
+    }
+    return issues
   }
   evaluate(t: Time): SceneState {
     const time = seconds(t, this.fps)

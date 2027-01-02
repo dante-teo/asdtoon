@@ -70,6 +70,8 @@ For transparent video, use `--movie prores` with a transparent scene. Add `--ope
 
 ASD2D uses [ASDTOON](packages/asdtoon) for rigging, animation and SVG generation. If you want to embed animation in your own app, install the standalone TypeScript SDK with `pnpm add asdtoon`. It has no runtime dependencies.
 
+See the [typing walkthrough](packages/asdtoon/docs/verification.md#review-laptop-typing) to check both hands behind a laptop and [export tap events](packages/asd2d/README.md#animation-events) as JSON.
+
 [SDK API](packages/asdtoon/docs/API.md) · [Studio skill](packages/asd2d/skills/asd2d) · [Animator skill](packages/asdtoon/skills/asdtoon-animator)
 
 ## Development and delivery

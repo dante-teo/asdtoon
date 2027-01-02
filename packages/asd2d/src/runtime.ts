@@ -165,18 +165,23 @@ export async function prepare(
     throw Error(
       "Plate must cover shot range and match size, fps and 8-bit depth",
     );
-  function sample(frame: number) {
+  function sampleFrame(frame: number) {
     integer(frame, start, end);
+    const time = frames(frame - start);
+    const events = base instanceof Scene ? base.eventsAt(time) : [];
     const context: Frame = {
       ...setup,
+      mark(name) {
+        if (!name.trim()) throw Error("Invalid animation event at " + frame);
+        events.push(name);
+      },
       frame,
-      seconds: (frame - start) / setup.fps,
-      t: (frame - start) / Math.max(1, end - start),
+      seconds: time.frame / setup.fps,
+      t: time.frame / Math.max(1, end - start),
     };
     const changes = patch ? patch(context) : {};
     if (!changes || typeof changes !== "object" || Array.isArray(changes))
       throw Error("Expected named shot map at " + frame);
-    const time = frames(frame - start);
     const scene =
       base instanceof Scene
         ? base
@@ -202,9 +207,10 @@ export async function prepare(
           `><image width="${setup.width}" height="${setup.height}" xlink:href="data:image/png;base64,${bytes.toString("base64")}"/>`,
       );
     }
-    return svg;
+    return { svg, events };
   }
-  return { sample, size, fonts, inputs, refs, setup };
+  const sample = (frame: number) => sampleFrame(frame).svg;
+  return { sample, sampleFrame, size, fonts, inputs, refs, setup };
 }
 export const digest = (bytes: string | Buffer) =>
   createHash("sha256").update(bytes).digest("hex");

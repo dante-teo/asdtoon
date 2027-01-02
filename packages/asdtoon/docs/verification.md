@@ -17,6 +17,35 @@ The static comment checks use Python 3 and Ruby in addition to Node. From the wo
 
 The [0.3.0 benchmarks and packed consumer exercise](https://github.com/dante-teo/asdtoon/blob/2630ed48cf8813dbe49b6ef7f292d4b1c183e0d5/docs/verification.md#historical-verification-of-030) record the workload, environment and observed results.
 
+## Review laptop typing
+
+The [typing study](../examples/typing.ts) alternates hands four times per second. At 30 fps each beat spans 7.5 frames. Rounding each beat from the start gives frames 0, 8, 15 and 23. The hand targets interpolate between these same frames, so the tap and its marker stay aligned.
+
+After `pnpm build`, run this from `packages/asdtoon`. It prints the path to a new directory with a three-frame SVG sheet and the complete event list.
+
+```sh
+pnpm exec node --import=tsx --input-type=module <<'JS'
+import { mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { frames } from "asdtoon"
+import { sheet } from "asdtoon/debug"
+import { typingShot } from "./examples/typing.ts"
+
+const { scene } = typingShot({ fps: 30 })
+const cues = scene.events()
+const samples = cues.events.slice(0, 3).map(event => frames(event.frame))
+const out = mkdtempSync(join(tmpdir(), "typing-"))
+writeFileSync(join(out, "tap.svg"), sheet(scene, samples, 3))
+writeFileSync(join(out, "events.json"), JSON.stringify(cues, null, 2))
+console.log(out, scene.auditContacts({ start: 0, end: 89, maxGap: 0.01 }))
+JS
+```
+
+Expect an empty list of contact misses. At frames 0 and 15 the laptop hides the left palm. In the middle image at frame 8, the right palm disappears and the left hand rises above the lid. To inspect the mask, destructure `actor` alongside `scene` and add `scene.add(({ actors }) => actor.drawOccluders(actors[0]))` before calling `sheet`.
+
+Run `pnpm test tests/typing.ts` to check the tap frames at 24, 25, 30 and 60 fps and verify that overlapping reaches respect layer priority.
+
 ## Cup contact and elbow layers
 
 Run these checks from the checkout with dependencies installed.
