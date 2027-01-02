@@ -8,27 +8,42 @@ importers:
 
   .:
     devDependencies:
-      '@resvg/resvg-js':
-        specifier: 2.6.2
-        version: 2.6.2
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
-      esbuild:
-        specifier: 0.27.7
-        version: 0.27.7
       prettier:
         specifier: 3.10.3
         version: 3.10.3
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/asd2d:
+    dependencies:
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
+      asdtoon:
+        specifier: workspace:*
+        version: link:../asdtoon
+      esbuild:
+        specifier: 0.27.7
+        version: 0.27.7
+
+  packages/asdtoon:
+    devDependencies:
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
+      esbuild:
+        specifier: 0.27.7
+        version: 0.27.7
       saxes:
         specifier: 6.0.0
         version: 6.0.0
       tsx:
         specifier: 4.23.16
         version: 4.23.16
-      typescript:
-        specifier: 5.9.3
-        version: 5.9.3
 
 packages:
 

@@ -1,0 +1,159 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width, initial-scale=1"
+/>
+<title>ASD2D • Live Preview</title>
+<style>
+  body {
+    margin: auto;
+    padding: 2vh 3vw;
+    background: #14171e;
+    color: #eee;
+    font: 16px system-ui;
+    max-width: 1400px;
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    height: 8vh;
+  }
+  strong {
+    color: #8ee4ce;
+  }
+  main {
+    height: 74vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+  }
+  img {
+    max-width: 100%;
+    max-height: 74vh;
+    background: repeating-conic-gradient(#414550 0 25%, #353944 0 50%) 0/28px
+      28px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #8ee4ce;
+  }
+  button {
+    padding: 0.6em 1em;
+    border: 0;
+    border-radius: 6px;
+    background: #8ee4ce;
+    color: #14171e;
+  }
+  output {
+    font: 14px monospace;
+  }
+  pre {
+    white-space: pre-wrap;
+    color: salmon;
+  }
+</style>
+<header><strong>ASD2D</strong><span id="nameplate"></span></header>
+<main><img id="picture" alt="Shot preview" /></main>
+<footer>
+  <button id="toggle">Play</button
+  ><input aria-label="Frame" type="range" id="seek" /><output
+    id="counter"
+  ></output>
+</footer>
+<pre id="errorBox"></pre>
+<script type="module">
+  const [label, pic, button, seek, counter, error] = [
+    "nameplate",
+    "picture",
+    "toggle",
+    "seek",
+    "counter",
+    "errorBox",
+  ].map((id) => document.getElementById(id));
+  let state,
+    playing = false,
+    busy = false,
+    current = "",
+    startTime = 0,
+    origin = 0;
+  async function refresh() {
+    const next = await (await fetch("/state")).json();
+    if (state?.revision !== next.revision) {
+      label.textContent = next.id + " · " + next.fps + " fps";
+      const previous = state ? +seek.value : next.start;
+      seek.min = next.start;
+      seek.max = next.end;
+      seek.value = previous;
+      state = next;
+      error.textContent = next.error || "";
+      play(false);
+      draw();
+    }
+  }
+  function play(on) {
+    playing = on;
+    startTime = performance.now();
+    origin = +seek.value;
+    button.textContent = on ? "Pause" : "Play";
+  }
+  async function draw() {
+    if (!state || busy || state.error) return;
+    const n = +seek.value,
+      key = state.revision + "/" + n;
+    if (key === current) return;
+    busy = true;
+    try {
+      const response = await fetch("/frame/" + n);
+      if (!response.ok) throw Error(await response.text());
+      const url = URL.createObjectURL(await response.blob());
+      if (playing || key === state.revision + "/" + seek.value) {
+        URL.revokeObjectURL(pic.src);
+        pic.src = url;
+        counter.textContent = n + " / " + state.end;
+        current = key;
+        error.textContent = "";
+      } else URL.revokeObjectURL(url);
+    } catch (e) {
+      error.textContent = e.message;
+      current = key;
+      play(false);
+    } finally {
+      busy = false;
+      draw();
+    }
+  }
+  button.onclick = () => play(!playing);
+  seek.oninput = () => {
+    play(false);
+    draw();
+  };
+  window.onkeydown = (e) => {
+    if (!state) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      play(!playing);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      play(false);
+      seek.value = +seek.value + (e.key === "ArrowLeft" ? -1 : 1);
+      draw();
+    }
+  };
+  function tick(now) {
+    if (playing && state) {
+      seek.value =
+        state.start +
+        ((origin -
+          state.start +
+          Math.floor(((now - startTime) * state.fps) / 1000)) %
+          (state.end - state.start + 1));
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  await refresh();
+  setInterval(refresh, 500);
+  requestAnimationFrame(tick);
+</script>

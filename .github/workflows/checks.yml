@@ -19,9 +19,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec prettier --check package.json tsconfig.test.json scripts/test.mjs scripts/test-reporter.mjs scripts/test-files.mjs scripts/check-test-boundaries.mjs scripts/check-doc-examples.mjs scripts/check-comments.mjs scripts/doc-snippets.mjs scripts/comments-interpreters.test.mjs tests/comments.test.mjs tsconfig.runtime.json '.github/workflows/*.yml'
-      - run: node --test scripts/comments-interpreters.test.mjs
-      - run: node scripts/check-comments.mjs
-      - run: node scripts/check-test-boundaries.mjs
+      - run: pnpm exec prettier --check package.json tsconfig.test.json scripts/test.mjs scripts/test-reporter.mjs scripts/test-files.mjs scripts/check-test-boundaries.mjs scripts/check-doc-examples.mjs scripts/check-comments.mjs scripts/doc-snippets.mjs scripts/comments-interpreters.test.mjs tests/comments.test.mjs tsconfig.runtime.json
+        working-directory: packages/asdtoon
+      - run: pnpm exec prettier --check package.json '.github/workflows/*.yml' 'packages/asd2d/src/*.ts' 'packages/asd2d/tests/*.mjs'
+      - run: cd packages/asdtoon && node --test scripts/comments-interpreters.test.mjs
+      - run: node packages/asdtoon/scripts/check-comments.mjs
+      - run: cd packages/asdtoon && node scripts/check-test-boundaries.mjs
       - run: pnpm test
-      - run: pnpm build
+      - run: pnpm pack:all && pnpm test:archives output/archives

@@ -1,0 +1,39 @@
+{
+  "name": "asd2d",
+  "version": "0.1.0",
+  "description": "Frame-addressable TypeScript animation studio powered by ASDTOON",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dante-teo/asdtoon.git",
+    "directory": "packages/asd2d"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "asd2d": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./studio": "./dist/studio.js"
+  },
+  "files": [
+    "dist",
+    "examples/Signal.asd2d",
+    "skills",
+    "web"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p examples/Signal.asd2d && node --test tests/*.test.mjs",
+    "prepack": "pnpm build",
+    "bench": "node tests/performance.mjs"
+  },
+  "dependencies": {
+    "asdtoon": "workspace:*",
+    "esbuild": "0.27.7",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

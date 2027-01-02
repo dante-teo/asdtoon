@@ -1,0 +1,9 @@
+{
+  "id": "welcome",
+  "uses": [],
+  "type": "video",
+  "scene": "scene:deck",
+  "start": 1,
+  "end": 48,
+  "script": "move.ts"
+}

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "name": "Signal",
+  "defaults": { "width": 720, "height": 406, "fps": 24 }
+}

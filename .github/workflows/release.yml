@@ -1,11 +1,11 @@
 name: Release
-run-name: Release asdtoon ${{ inputs.version }}
+run-name: Release ASDTOON and ASD2D ${{ inputs.version }}
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact version in package.json (without v)
+        description: New release version for both archives (without v)
         required: true
         type: string
 
@@ -33,24 +33,32 @@ jobs:
       - name: Check release version
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(node -p "require('./package.json').version")" = "$VERSION"
+          node --input-type=module <<'JS'
+          import fs from "node:fs"
+          for (const name of ["asdtoon", "asd2d"]) {
+            const path = "packages/" + name + "/package.json"
+            const manifest = JSON.parse(fs.readFileSync(path))
+            manifest.version = process.env.VERSION
+            fs.writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n")
+          }
+          JS
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm test --dist
+      - run: pnpm test
+      - run: pnpm --filter asdtoon test --dist
       - run: pnpm test:integration --dist
       - name: Generate regression evidence and pack once
         run: |
           artifacts=$(mktemp -d "$RUNNER_TEMP/asdtoon-release-XXXXXX")
           echo "ARTIFACTS=$artifacts" >> "$GITHUB_ENV"
           ASDTOON_OUTPUT_DIR="$artifacts/png" pnpm regression
-          pnpm pack --pack-destination "$artifacts"
+          pnpm -r pack --pack-destination "$artifacts"
       - name: Test the packed public API outside the checkout
-        run: sh docs/check-packed-release.sh "$RUNNER_TEMP" "$ARTIFACTS/asdtoon-$VERSION.tgz"
+        run: pnpm test:archives "$ARTIFACTS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: package
-          path: ${{ env.ARTIFACTS }}/asdtoon-${{ inputs.version }}.tgz
+          path: ${{ env.ARTIFACTS }}/*.tgz
           if-no-files-found: error
       - name: Clean local verification artifacts after handoff
         if: ${{ always() && env.ARTIFACTS != '' }}
@@ -73,7 +81,15 @@ jobs:
         with:
           name: package
       - name: Publish the tested archive with npm trusted publishing
-        run: npm publish "./asdtoon-$VERSION.tgz" --access public --provenance --tag latest --ignore-scripts
+        run: |
+          for package in asdtoon asd2d; do
+            archive="./$package-$VERSION.tgz"
+            if existing=$(npm view "$package@$VERSION" dist.integrity 2>/dev/null); then
+              test "$existing" = "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+            else
+              npm publish "$archive" --access public --provenance --tag latest --ignore-scripts
+            fi
+          done
 
   release:
     needs: publish
@@ -88,5 +104,4 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "asdtoon $VERSION" \
-            --notes "Install with \`pnpm add asdtoon@$VERSION\`. See the [changelog]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) and [migration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/migration.md)."
+            --title "ASDTOON and ASD2D $VERSION" --generate-notes

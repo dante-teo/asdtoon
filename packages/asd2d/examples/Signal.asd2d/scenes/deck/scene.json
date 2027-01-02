@@ -1,0 +1,5 @@
+{
+  "id": "deck",
+  "script": "setup.ts",
+  "uses": ["character:pilot", "action:greet", "expression:joy"]
+}

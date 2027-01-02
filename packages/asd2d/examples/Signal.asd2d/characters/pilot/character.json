@@ -1,0 +1,1 @@
+{ "id": "pilot", "source": "index.ts", "uses": ["rig:scout", "prop:badge"] }

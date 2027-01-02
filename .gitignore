@@ -3,3 +3,7 @@ dist/
 output/
 *.tgz
 .DS_Store
+
+.pnpm-store/
+*.asd2d.cache/
+*.renders/
